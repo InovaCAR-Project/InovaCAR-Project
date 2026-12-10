@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ícone provisório do CAR Fácil: uma muda</title>
+  <rect width="100" height="100" fill="#215c3b"/>
+  <g fill="#f5f7f2">
+    <ellipse cx="36" cy="36" rx="19" ry="10"/>
+    <ellipse cx="64" cy="48" rx="19" ry="10"/>
+    <path d="M47 35h6v39h-6zM23 72h54v6H23z"/>
+  </g>
+</svg>

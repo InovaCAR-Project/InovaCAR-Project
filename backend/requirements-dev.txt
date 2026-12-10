@@ -1,0 +1,3 @@
+-r requirements.txt
+# Utilizado pelos testes; versão identificada no ambiente disponível.
+pytest==9.0.3

@@ -1,0 +1,4 @@
+# Flask: versão exata pendente de instalação e validação pela equipe.
+Flask
+# Versão identificada no ambiente de desenvolvimento disponível.
+python-dotenv==1.2.2

@@ -1,0 +1,79 @@
+# Arquitetura da fundação técnica
+
+A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza um único servidor Flask na mesma origem. Não há funcionalidades de negócio, serviços externos, autenticação, banco conectado ou mapas nesta etapa.
+
+## Responsabilidades
+
+| Local | Responsabilidade atual |
+| --- | --- |
+| `backend/app/__init__.py` | Factory `create_app()`, configuração e registro dos Blueprints e handlers |
+| `backend/app/config.py` | Padrões locais, leitura do `.env` da raiz e precedência das variáveis do processo |
+| `backend/app/extensions.py` | Configuração do provedor JSON do Flask; nenhuma extensão de banco ou ORM |
+| `backend/app/routes/api.py` | Exclusivamente o endpoint de saúde do processo |
+| `backend/app/routes/frontend.py` | Páginas explícitas e arquivos dentro de `frontend/assets`, com bloqueio de caminhos ocultos e travessia de diretórios |
+| `backend/app/utils/http.py` | Erros JSON da API e cabeçalhos HTTP comuns |
+| `backend/app/services` | Reservado à futura lógica de aplicação, sem implementação nesta etapa |
+| `backend/app/repositories` | Reservado ao futuro acesso a dados, sem implementação nesta etapa |
+| `backend/app/models` | Reservado às futuras representações de dados, sem implementação nesta etapa |
+| `backend/run.py` | Ponto de entrada local, como módulo ou script |
+| `frontend/index.html` e `offline.html` | Interface informativa e página de indisponibilidade de navegação |
+| `frontend/assets/css` e `js` | Apresentação e comportamento separados do HTML |
+| `frontend/assets/vendor` | Reserva para bibliotecas locais futuras; sem downloads nesta etapa |
+| `frontend/manifest.webmanifest` e `service-worker.js` | Identificação da PWA e cache exclusivo dos recursos essenciais da interface |
+| `database/init` | Script manual para habilitar PostGIS, sem execução automática |
+| `database/migrations` | Reserva sem migrações implementadas |
+| `data/samples` | Reserva para exemplos sintéticos ou autorizados, sem dados reais |
+| `tests` | Testes de configuração, recursos locais e HTTP via test client |
+| `scripts/generate_icons.py` | Geração reproduzível dos dois ícones PNG, usando a biblioteca padrão |
+
+Os diretórios reservados contêm `.gitkeep`. Não são pacotes Python enquanto não houver módulos que justifiquem isso. `backend/__init__.py` permite a execução `python -m backend.run`. Não há código vazio para simular serviços.
+
+## Inicialização e configuração
+
+Importar os pacotes não inicia o servidor nem abre conexões. A factory lê opções conhecidas, cria instâncias independentes e admite um mapeamento de configuração para testes. O JSON conserva caracteres em português.
+
+O `.env` é procurado apenas na raiz do projeto, com caminho absoluto calculado a partir de `config.py`. `dotenv_values()` não altera o ambiente do processo e não interpola valores. As variáveis do processo prevalecem. `APP_ENV` é apenas uma identificação; não escolhe automaticamente perfis de configuração.
+
+O servidor usa `localhost:5000` e debug desativado por padrão. `run.py` desativa o carregamento implícito de outros arquivos dotenv pelo Flask. `PROPAGATE_EXCEPTIONS` permanece falso para que erros internos sejam tratados, inclusive com debug local habilitado. O servidor pode registrar exceções no terminal do desenvolvedor; os detalhes não integram as respostas JSON.
+
+`DATABASE_URL` está preparada, mas não é consumida por drivers ou bibliotecas de persistência. Não há ORM, pool de conexões, migração automática ou verificação de banco na saúde.
+
+## Contrato HTTP atual
+
+`GET /api/v1/health` retorna somente `status`, `service` e `version`, em JSON, com HTTP 200. A semântica é de disponibilidade do processo, sem comprovação de prontidão de dependências futuras.
+
+Erros HTTP sob `/api/v1` ou `/api/v1/` usam `{"error": {"code": ..., "message": ...}}`. Descrições internas de exceções são substituídas por mensagens genéricas em português; cabeçalhos relevantes, como `Allow` em 405, são preservados. Rotas inexistentes fora desse prefixo mantêm as respostas padrão do Flask. Não há endpoint de dados cadastrais.
+
+As respostas da API recebem `Cache-Control: no-store`. O frontend também solicita a saúde com `cache: "no-store"`, limite de espera de cinco segundos e validação do tipo de conteúdo e da estrutura do JSON. O estado do navegador é exibido separadamente e nunca é tratado como comprovação de disponibilidade da API. Não há consultas periódicas automáticas: a verificação ocorre na abertura, nas mudanças de conectividade e por ação do usuário.
+
+## Entrega da interface e proteção de arquivos
+
+O Flask não registra a rota estática padrão. São expostos apenas `/`, `/offline.html`, `/manifest.webmanifest`, `/service-worker.js` e arquivos públicos sob `/assets/`. `send_from_directory()` restringe a entrega aos diretórios definidos no código; caminhos com componentes ocultos e barras invertidas também são recusados. Arquivos Python, `.env`, SQL, testes e documentação da raiz não têm rotas públicas.
+
+Os arquivos colocados futuramente em `frontend/assets` serão públicos e nunca devem conter segredos. A política CSP permite os recursos locais necessários e bloqueia recursos de terceiros, scripts e estilos inline, plugins e enquadramento por outras páginas. São definidos também `X-Content-Type-Options: nosniff` e `Referrer-Policy: no-referrer`. Esses cuidados não representam uma auditoria de segurança completa.
+
+## Política de cache e atualização
+
+O worker está em `/service-worker.js`, com escopo `/`, e exige HTTPS ou uma origem local reconhecida como segura pelo navegador. O arquivo do worker usa `Cache-Control: no-cache`; o registro usa `updateViaCache: "none"`.
+
+Na instalação, o cache `car-facil-shell-v0.1.0` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
+
+Navegações usam a rede primeiro. Somente a raiz, sem parâmetros, pode atualizar sua cópia no cache. Na falta de rede, a raiz usa sua cópia salva; outras navegações usam a página offline. Um erro HTTP recebido da rede é devolvido sem ser armazenado. Os recursos essenciais locais usam cache primeiro; recursos ausentes podem ser obtidos da rede e armazenados apenas se a resposta for bem-sucedida, da mesma origem e sem redirecionamento.
+
+Requisições da API, métodos diferentes de GET, outras origens e recursos fora da lista não são interceptados para armazenamento. Parâmetros de consulta não geram novas entradas. Não há cache de tiles, respostas cadastrais, dados de imóveis ou erros HTTP. Falhas de leitura ou gravação do cache não devem bloquear respostas online disponíveis.
+
+Ao alterar recursos da interface, a equipe deve incrementar a identificação do cache. A versão da aplicação aparece também na configuração Python, no HTML e no worker e deve ser mantida coerente em uma entrega. Cache local pode ser apagado ou removido pelo navegador; não é garantia de persistência.
+
+## Banco, mapas e próximas etapas
+
+O SQL de inicialização contém apenas `CREATE EXTENSION IF NOT EXISTS postgis;`. Requer banco já criado, PostGIS instalado no servidor e permissão apropriada. Não foi executado nesta etapa.
+
+PostgreSQL/PostGIS, Leaflet, Dexie.js/IndexedDB, GeoJSON, Shapely e GeoPandas serão integrados quando houver uma funcionalidade aprovada que os utilize. A arquitetura futura será interface → Flask → PostgreSQL/PostGIS, com respostas JSON/GeoJSON; análises e novas consultas dependentes do servidor não funcionarão offline. Fontes e área de abrangência continuam indefinidas.
+
+Para colaboração entre três desenvolvedores, recomenda-se alinhar contratos antes de alterar as fronteiras entre interface, rotas e dados, trabalhar em alterações isoladas e revisar mudanças que atinjam arquivos compartilhados. Não foi imposta uma estratégia definitiva de branches.
+
+## Validação e limites
+
+Os testes HTTP não dependem de rede ou banco: usam o cliente do Flask, inclusive para tentativas de acesso a arquivos internos e erros 404, 405 e 500. Os testes de configuração e de recursos locais são independentes de um servidor em execução. Testes HTTP são explicitamente pulados quando Flask não está instalado; isso não valida o backend.
+
+Consulte o README para comandos e resultados desta etapa. Permanecem necessárias verificações reais de servidor, navegador, offline, instalação da PWA, responsividade, teclado, leitores de tela e sistemas operacionais adicionais. eMAG e WCAG 2.2 AA são metas; não há conformidade comprovada.
