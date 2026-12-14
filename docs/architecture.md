@@ -76,4 +76,12 @@ Para colaboração entre três desenvolvedores, recomenda-se alinhar contratos a
 
 Os testes HTTP não dependem de rede ou banco: usam o cliente do Flask, inclusive para tentativas de acesso a arquivos internos e erros 404, 405 e 500. Os testes de configuração e de recursos locais são independentes de um servidor em execução. Testes HTTP são explicitamente pulados quando Flask não está instalado; isso não valida o backend.
 
-Consulte o README para comandos e resultados desta etapa. Permanecem necessárias verificações reais de servidor, navegador, offline, instalação da PWA, responsividade, teclado, leitores de tela e sistemas operacionais adicionais. eMAG e WCAG 2.2 AA são metas; não há conformidade comprovada.
+Em 14/12/2026, a validação da Issue #32 utilizou o `.venv` com Python 3.12.0, Flask 3.1.3 e Werkzeug 3.1.9. Os 62 testes passaram, sem falhas ou testes ignorados. A versão compatível observada de Flask foi fixada em `backend/requirements.txt`, sem instalar ou atualizar dependências durante a validação.
+
+Os modos módulo/raiz, script/raiz e script/diretório backend foram iniciados em processos reais. Foram confirmados saúde HTTP 200, entrega das páginas e recursos com os tipos de conteúdo esperados e respostas 404 para tentativas de acesso aos arquivos internos. O banco permaneceu desconectado.
+
+No Chrome headless 158 no Windows foram verificados o manifesto sem erros de análise, o worker ativo no escopo da aplicação, os oito recursos em cache, a remoção de um cache antigo da aplicação com preservação de um cache alheio, a raiz e o fallback com o servidor desligado e a recuperação da API após reiniciar o processo. As respostas de navegação offline foram identificadas como provenientes do Service Worker; respostas da API não apareceram no Cache Storage. Falhas controladas no navegador exercitaram HTTP 503, JSON inválido, contrato inválido, tipo de conteúdo incorreto e timeout de cinco segundos.
+
+Não foi necessário alterar o backend, o frontend, o manifesto ou o worker para corrigir defeitos. A execução dos testes com `-W error` identificou respostas de arquivos não fechadas pelo test client; os testes agora usam gerenciadores de contexto para liberar esses recursos, sem alterar as asserções ou suprimir avisos. Os 62 casos passaram também nessa execução estrita. A arquitetura e a identidade visual foram preservadas. O diagnóstico de instalabilidade do Chrome não apontou erros, mas não foi executada a instalação da PWA pela interface do usuário.
+
+Consulte o [relatório da Issue #32](validation-issue32.md) para versões, evidências e instruções manuais. Instalação da PWA, leitores de tela, outros navegadores, dispositivos físicos e Linux/macOS continuam pendentes. eMAG e WCAG 2.2 AA são metas; não há conformidade comprovada.
