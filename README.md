@@ -29,6 +29,14 @@ Pequenos produtores rurais, especialmente pessoas com pouca experiência no uso 
 
 As fontes de dados, a área de abrangência inicial e os critérios das análises ainda serão definidos. Não há integração operacional com sistemas oficiais prevista no MVP.
 
+## Documentação dos requisitos e do escopo
+
+- [Requisitos funcionais e não funcionais](docs/requirements.md): catálogo com identificadores, prioridades e critérios de aceite propostos.
+- [Escopo e prioridades do MVP](docs/mvp-scope.md): fontes consultadas, limites, abrangência territorial, vínculos com Issues e decisões pendentes.
+- [Critérios de aceite](docs/acceptance-criteria.md): matriz por módulo, dependências, fluxo integrado online/offline e cenários de falha.
+
+A lista de funcionalidades acima descreve o planejamento geral; as prioridades e pendências estão detalhadas nesses documentos. Checklist e cálculo quantitativo são complementares conforme as Issues consultadas. A consolidação da Issue #2 não representa implementação nem aprovação automática das propostas: a abrangência inicial, as fontes e outras decisões obrigatórias continuam pendentes de revisão da equipe.
+
 ## Tecnologias atuais e planejadas
 
 | Camada ou finalidade | Tecnologias |
@@ -156,7 +164,10 @@ tests/
     test_config.py
   test_frontend_assets.py
 docs/
+  acceptance-criteria.md
   architecture.md
+  mvp-scope.md
+  requirements.md
   validation-issue32.md
 scripts/
   generate_icons.py
