@@ -6,7 +6,7 @@ Aplicação acessível de consulta, visualização territorial, orientação e a
 
 A estrutura inicial contém uma aplicação Flask com Application Factory, uma interface informativa, um endpoint de saúde, a base de uma PWA e testes automatizados. Nenhuma funcionalidade de negócio do CAR está implementada. As fontes de dados e o licenciamento permanecem pendentes de decisão da equipe.
 
-No ambiente utilizado nesta etapa, Python 3.12.0, pytest e python-dotenv estavam disponíveis, mas Flask não estava instalado. Não foram feitas instalações. Os testes HTTP, a execução do servidor Flask e a validação da PWA em navegador permanecem pendentes; os comandos abaixo permitem à equipe preparar o ambiente manualmente.
+Na validação da Issue #32, em 14/12/2026, o `.venv` preparado manualmente foi identificado com Python 3.12.0 e Flask 3.1.3. Os 62 testes automatizados passaram, sem falhas ou testes ignorados. A inicialização do Flask, a API e os recursos públicos foram verificados por HTTP real; o funcionamento online/offline também foi exercitado no Chrome headless 158 no Windows. A instalação da PWA pelo usuário e a validação em outros navegadores permanecem pendentes. Consulte o [relatório de validação](docs/validation-issue32.md) para evidências, limites e verificações manuais.
 
 ## Contexto e objetivo
 
@@ -44,7 +44,7 @@ As fontes de dados, a área de abrangência inicial e os critérios das análise
 
 Nesta fundação são utilizados HTML, CSS, JavaScript, Python, Flask, REST/JSON, manifesto web e Service Worker. PostgreSQL/PostGIS têm apenas uma configuração reservada e um script SQL manual. Leaflet, Dexie.js, IndexedDB para dados de imóveis, GeoJSON, Shapely e GeoPandas serão integrados nas próximas etapas; não foram instalados nem utilizados prematuramente.
 
-As dependências de execução são Flask e python-dotenv. pytest é separado como dependência de desenvolvimento em `backend/requirements-dev.txt`. As versões de python-dotenv (1.2.2) e pytest (9.0.3) foram identificadas no ambiente disponível. A versão exata de Flask ainda precisa ser instalada, validada e fixada pela equipe; por isso, a instalação ainda não é totalmente reprodutível.
+As dependências de execução são Flask 3.1.3 e python-dotenv 1.2.2. pytest 9.0.3 é separado como dependência de desenvolvimento em `backend/requirements-dev.txt`. As três versões diretas estão fixadas e foram verificadas no `.venv`; `pip check` não encontrou requisitos inconsistentes. As versões transitivas observadas estão registradas no relatório, sem promessa de instalação integralmente reprodutível por lockfile.
 
 ## Arquitetura
 
@@ -157,6 +157,7 @@ tests/
   test_frontend_assets.py
 docs/
   architecture.md
+  validation-issue32.md
 scripts/
   generate_icons.py
 .env.example
@@ -169,7 +170,7 @@ README.md
 
 ### Pré-requisitos
 
-- Python 3.10 ou superior com suporte a `venv` e pip. O interpretador identificado nesta etapa foi o Python 3.12.0 no Windows.
+- Python 3.10 ou superior com suporte a `venv` e pip. A validação executada utilizou Python 3.12.0 no Windows, por meio de `.venv/Scripts/python.exe`; outras versões não foram executadas nesta etapa.
 - Um navegador atual. Service Workers dependem de contexto seguro: HTTPS ou a exceção local de desenvolvimento em `localhost`.
 - Acesso à internet apenas para instalar as dependências, caso ainda não estejam disponíveis.
 
@@ -249,25 +250,28 @@ Os testes usam o test client do Flask e verificam a factory, saúde sem banco, J
 
 Se Flask não estiver instalado, os testes HTTP serão marcados como `skipped`, com motivo explícito. Isso representa validação pendente, não aprovação do backend. Sem python-dotenv, os testes de configuração também serão pulados.
 
-Na execução realizada nesta etapa com `py -m pytest -q`: **25 testes passaram e 37 foram pulados pela ausência de Flask**. A sintaxe JavaScript foi verificada com o Node.js já disponível, apenas como ferramenta local opcional; Node.js não é dependência do projeto.
+Na validação inicial, 25 testes passaram e 37 foram pulados pela ausência de Flask. Na validação da Issue #32, com `.\.venv\Scripts\python.exe -m pytest -q`, **62 testes passaram, nenhum falhou e nenhum foi ignorado**. A execução adicional com `-W error` revelou respostas de arquivos não fechadas pelo test client em dez casos. Os testes foram corrigidos para fechar essas respostas com gerenciadores de contexto, preservando todas as asserções e sem suprimir avisos. A execução final com `-W error` também passou nos 62 casos. Use o interpretador do ambiente virtual para evitar testar acidentalmente com um Python sem as dependências do projeto.
 
-Verificações adicionais em DOM e cache simulados exercitaram falhas de rede, JSON inválido, separação entre conectividade e API, exclusões do cache, fallback offline e falhas de armazenamento. Elas não equivalem a testes em navegador.
+Foram verificados por HTTP real os três modos documentados de inicialização, a resposta da API, os nove recursos públicos e o bloqueio de arquivos internos. No Chrome headless foram exercitados a API online, a reabertura da interface com o servidor desligado, o fallback offline, a recuperação após reiniciar o servidor e a limpeza seletiva de caches. Falhas controladas de HTTP, JSON, contrato, tipo de conteúdo e timeout também foram exercitadas no navegador; a API permaneceu fora do cache.
+
+As verificações anteriores em DOM/cache simulados continuam sendo evidência complementar. A automação do Chrome utilizou o Node.js já disponível, apenas como ferramenta local opcional e sem instalar pacotes; Node.js não é dependência de execução da aplicação.
 
 ### Verificação manual da PWA e da interface
 
-1. Inicie o servidor e abra a página em `http://localhost:5000/`.
+1. Inicie o servidor e abra a página em `http://localhost:5000/`, mantendo essa mesma origem durante todo o roteiro: `localhost` e `127.0.0.1` têm registros e caches distintos.
 2. Confira a resposta real da API, o aviso de desenvolvimento e a navegação por teclado.
-3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto e o Service Worker nas ferramentas do navegador.
-4. Recarregue a página após a ativação. Simule ausência de rede e reabra a raiz; a interface deve aparecer, e a API deve indicar falha de acesso.
-5. Sem conexão, navegue para um caminho não armazenado para verificar a página offline. Restabeleça a conexão e use o botão de verificação para consultar o serviço novamente.
+3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto, o Service Worker ativo e os oito recursos do cache nas ferramentas do navegador.
+4. Recarregue a página após a ativação. Pare o servidor com `Ctrl+C`, ative o modo offline nas ferramentas do navegador e reabra a raiz; a interface deve aparecer, e a API deve indicar falha de acesso.
+5. Sem conexão, navegue para `/verificacao-offline`, um caminho não armazenado, para verificar a página offline e o link de retorno à raiz. Desative o modo offline, reinicie o servidor e use o botão de verificação para consultar o serviço novamente.
+6. Para as verificações ainda pendentes de instalação, leitores de tela e navegadores adicionais, siga o roteiro detalhado em [docs/validation-issue32.md](docs/validation-issue32.md).
 
 O cache usa o prefixo `car-facil-shell-` e remove apenas suas próprias versões antigas. Não há armazenamento de dados de imóveis no IndexedDB. Atualizações da interface exigem atualizar a versão do cache. Os ícones provisórios são locais e originais; seus PNGs podem ser regenerados com `py scripts/generate_icons.py` no Windows ou `python3 scripts/generate_icons.py` no Linux/macOS, sem bibliotecas adicionais.
 
 ### Limites da validação atual
 
-Permanecem pendentes a instalação e validação de Flask, os testes HTTP, a execução real do servidor, a revisão visual em navegador, a navegação com teclado e leitor de tela, a instalação da PWA e os ciclos reais online/offline. Linux e macOS têm comandos documentados, sem execução nesses sistemas. Não se declara conformidade de acessibilidade, instalabilidade universal da PWA ou funcionamento offline validado em todos os navegadores.
+O Chrome headless 158.0.8127.109 foi testado em perfil temporário isolado no Windows, com o servidor Flask real. Foram revisadas capturas em 1280 × 900 e 390 × 844, sem rolagem horizontal identificada, além do foco visível e do atalho para o conteúdo. Isso não equivale a validação completa de responsividade ou acessibilidade.
 
-A tentativa de validação automatizada em navegador não pôde ser concluída neste ambiente: Chrome não disponibilizou a sessão de depuração, e a execução do Edge retornou `EPERM`. Não foi obtida validação visual ou offline real.
+Permanecem pendentes a instalação/desinstalação da PWA pela interface do navegador/sistema, testes com leitor de tela, outros navegadores, dispositivos físicos e execução em Linux/macOS. Não se declara conformidade eMAG/WCAG, instalabilidade universal, preparação de produção ou funcionamento offline em todos os navegadores. Não foi identificada regressão nas verificações executadas; os limites e a matriz de aceite estão no relatório da Issue #32.
 
 ## Contribuição
 

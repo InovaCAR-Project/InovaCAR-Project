@@ -41,13 +41,13 @@ def test_app_and_health_do_not_connect_to_a_database(app, monkeypatch):
 
 
 def test_index_is_served_with_local_resources(client):
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.mimetype == "text/html"
-    assert 'lang="pt-BR"' in response.get_data(as_text=True)
-    assert "CAR Fácil" in response.get_data(as_text=True)
-    assert "'self'" in response.headers["Content-Security-Policy"]
-    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    with client.get("/") as response:
+        assert response.status_code == 200
+        assert response.mimetype == "text/html"
+        assert 'lang="pt-BR"' in response.get_data(as_text=True)
+        assert "CAR Fácil" in response.get_data(as_text=True)
+        assert "'self'" in response.headers["Content-Security-Policy"]
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
 
 
 @pytest.mark.parametrize("path,mimetype", [
@@ -61,12 +61,12 @@ def test_index_is_served_with_local_resources(client):
     ("/assets/icons/icon-512.png", "image/png"),
 ])
 def test_frontend_resources_are_available(client, path, mimetype):
-    response = client.get(path)
-    assert response.status_code == 200
-    if mimetype is not None:
-        assert response.mimetype == mimetype
-    if path == "/service-worker.js":
-        assert response.headers["Cache-Control"] == "no-cache"
+    with client.get(path) as response:
+        assert response.status_code == 200
+        if mimetype is not None:
+            assert response.mimetype == mimetype
+        if path == "/service-worker.js":
+            assert response.headers["Cache-Control"] == "no-cache"
 
 
 @pytest.mark.parametrize("path", ["/api/v1", "/api/v1/missing", "/api/v1/car"])
@@ -132,7 +132,8 @@ def test_paths_are_independent_of_working_directory(app, monkeypatch, tmp_path):
 
     monkeypatch.chdir(tmp_path)
     other_app = create_app({"TESTING": True})
-    assert other_app.test_client().get("/").status_code == 200
+    with other_app.test_client().get("/") as response:
+        assert response.status_code == 200
     assert other_app.test_client().get("/api/v1/health").status_code == 200
 
 
