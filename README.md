@@ -120,6 +120,11 @@ O funcionamento offline não inclui novas consultas ou análises dependentes do 
 ## Estrutura atual
 
 ```text
+.github/
+  ISSUE_TEMPLATE/
+    task.md
+    bug_report.md
+  pull_request_template.md
 backend/
   __init__.py
   app/
@@ -174,6 +179,7 @@ scripts/
 .env.example
 .gitignore
 pytest.ini
+CONTRIBUTING.md
 README.md
 ```
 
@@ -288,7 +294,9 @@ Permanecem pendentes a instalação/desinstalação da PWA pela interface do nav
 
 As contribuições devem respeitar o escopo do MVP e distinguir funcionalidades planejadas de recursos efetivamente implementados e validados.
 
-Recomenda-se trabalhar em branches isoladas por alteração, escrever commits descritivos e submeter as mudanças à revisão de código. A estratégia definitiva de branches e o processo de contribuição serão acordados pela equipe.
+O [guia de contribuição](CONTRIBUTING.md) documenta o fluxo com `main` como principal, branches por área/finalidade, commits descritivos e Pull Requests revisáveis, preservando os nomes existentes e as prioridades das Issues. Preparação do ambiente e da branch, commit e push são realizados manualmente pelo desenvolvedor.
+
+O guia também identifica decisões ainda sujeitas à aprovação da equipe e configurações futuras no GitHub. Os [modelos de PR](.github/pull_request_template.md), [tarefa](.github/ISSUE_TEMPLATE/task.md) e [relato de problema](.github/ISSUE_TEMPLATE/bug_report.md) foram preparados como apoio ao preenchimento; os checklists não impõem revisão, proteção ou testes automaticamente.
 
 Alterações devem manter a documentação coerente, incluir verificações proporcionais ao impacto e considerar acessibilidade, privacidade, consumo de dados e rastreabilidade. Dados usados em exemplos e testes devem ser sintéticos ou ter uso autorizado, sem expor informações pessoais ou restritas.
 
