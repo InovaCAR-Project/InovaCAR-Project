@@ -1,0 +1,68 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "SINTETICO-001",
+      "properties": {
+        "sintetico": true,
+        "origem": "CAR Fácil, amostra criada para a Issue #25",
+        "versao_amostra": "1.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-30.020, -15.020],
+            [-30.010, -15.020],
+            [-30.010, -15.010],
+            [-30.020, -15.010],
+            [-30.020, -15.020]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SINTETICO-002",
+      "properties": {
+        "sintetico": true,
+        "origem": "CAR Fácil, amostra criada para a Issue #25",
+        "versao_amostra": "1.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-30.015, -15.015],
+            [-30.005, -15.015],
+            [-30.005, -15.005],
+            [-30.015, -15.005],
+            [-30.015, -15.015]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SINTETICO-003",
+      "properties": {
+        "sintetico": true,
+        "origem": "CAR Fácil, amostra criada para a Issue #25",
+        "versao_amostra": "1.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-29.990, -15.020],
+            [-29.980, -15.020],
+            [-29.980, -15.010],
+            [-29.990, -15.010],
+            [-29.990, -15.020]
+          ]
+        ]
+      }
+    }
+  ]
+}
