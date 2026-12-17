@@ -294,10 +294,10 @@ Permanecem pendentes a instalação/desinstalação da PWA pela interface do nav
 
 ## Organização da equipe
 
-- [Estrutura, responsabilidades e governança propostas](docs/team-organization.md): funções genéricas, matriz RACI e acompanhamento das entregas.
+- [Organização, responsabilidades e referência RACI](docs/team-organization.md): modelo horizontal confirmado, funções consultivas e orientações propostas de acompanhamento.
 - [Decisões organizacionais e pendências](docs/team-decisions.md): registro público, avaliação de licenciamento e categorias de assuntos a tratar em privado.
 
-A documentação da Issue #4 está preparada para revisão coletiva. Atribuições individuais, representação oficial, disponibilidade e licença continuam pendentes; informações pessoais e acordos internos não são publicados no repositório.
+Na consolidação da Issue #4, foram registrados o modelo horizontal, colaborativo e flexível, a representação oficial, a escolha livre de Issues, a disponibilidade virtual e a RACI consultiva. A participação presencial será avaliada conforme a necessidade. O objetivo principal é participar do InovaCAR, sem planejamento comercial atual; a continuidade após o desafio é facultativa e a administração futura poderá ser transferida consensualmente a integrantes interessados. Representação e administração não implicam titularidade exclusiva da propriedade intelectual. A formalização dos acordos privados aguarda confirmação do desenvolvedor, sem publicação de seu conteúdo.
 
 ## Contribuição
 
@@ -323,4 +323,4 @@ O MVP não inclui autenticação. Outras medidas de segurança, políticas de re
 
 **Pendente de decisão da equipe.** Este documento não atribui uma licença ao projeto. As condições de uso de dados e dependências também deverão ser verificadas antes de sua adoção e distribuição.
 
-A avaliação e suas pendências estão registradas em [decisões organizacionais](docs/team-decisions.md). A visibilidade pública do repositório não define, por si, uma licença de código aberto.
+A equipe pretende disponibilizar o projeto conforme as exigências de código aberto aplicáveis do InovaCAR, ainda sujeitas à conferência. MIT poderá ser avaliada como opção, condicionada à compatibilidade com o edital e à aprovação coletiva; não há licença específica aprovada. A avaliação e suas pendências estão em [decisões organizacionais](docs/team-decisions.md). A visibilidade pública do repositório não define, por si, uma licença de código aberto.
