@@ -173,6 +173,8 @@ docs/
   architecture.md
   mvp-scope.md
   requirements.md
+  team-organization.md
+  team-decisions.md
   validation-issue32.md
 scripts/
   generate_icons.py
@@ -290,6 +292,13 @@ O Chrome headless 158.0.8127.109 foi testado em perfil temporário isolado no Wi
 
 Permanecem pendentes a instalação/desinstalação da PWA pela interface do navegador/sistema, testes com leitor de tela, outros navegadores, dispositivos físicos e execução em Linux/macOS. Não se declara conformidade eMAG/WCAG, instalabilidade universal, preparação de produção ou funcionamento offline em todos os navegadores. Não foi identificada regressão nas verificações executadas; os limites e a matriz de aceite estão no relatório da Issue #32.
 
+## Organização da equipe
+
+- [Estrutura, responsabilidades e governança propostas](docs/team-organization.md): funções genéricas, matriz RACI e acompanhamento das entregas.
+- [Decisões organizacionais e pendências](docs/team-decisions.md): registro público, avaliação de licenciamento e categorias de assuntos a tratar em privado.
+
+A documentação da Issue #4 está preparada para revisão coletiva. Atribuições individuais, representação oficial, disponibilidade e licença continuam pendentes; informações pessoais e acordos internos não são publicados no repositório.
+
 ## Contribuição
 
 As contribuições devem respeitar o escopo do MVP e distinguir funcionalidades planejadas de recursos efetivamente implementados e validados.
@@ -313,3 +322,5 @@ O MVP não inclui autenticação. Outras medidas de segurança, políticas de re
 ## Licenciamento
 
 **Pendente de decisão da equipe.** Este documento não atribui uma licença ao projeto. As condições de uso de dados e dependências também deverão ser verificadas antes de sua adoção e distribuição.
+
+A avaliação e suas pendências estão registradas em [decisões organizacionais](docs/team-decisions.md). A visibilidade pública do repositório não define, por si, uma licença de código aberto.
