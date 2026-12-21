@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#215c3b">
+  <meta name="theme-color" content="#235b3b">
   <meta name="description" content="CAR Fácil: projeto em desenvolvimento para facilitar a compreensão do Cadastro Ambiental Rural.">
   <title>CAR Fácil — Em desenvolvimento</title>
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
@@ -15,45 +15,68 @@
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
   <header class="site-header">
-    <div class="container brand">
+    <div class="container header-content">
+      <div class="brand">
       <img src="/assets/icons/icon.svg" alt="" width="48" height="48">
       <div>
         <span class="brand-name">CAR Fácil</span>
         <span class="brand-note">Nome provisório · Em desenvolvimento</span>
       </div>
+      </div>
+      <nav class="site-nav" aria-label="Nesta página">
+        <ul>
+          <li><a href="#intro-title">Sobre o projeto</a></li>
+          <li><a href="#status-title">Condições de acesso</a></li>
+          <li><a href="#offline-title">Sem internet</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <main id="main-content" class="container" tabindex="-1">
     <section class="intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
       <p class="eyebrow">Informação mais próxima de quem vive no campo</p>
-      <h1 id="intro-title">Um começo para compreender melhor o seu CAR</h1>
+      <h1 id="intro-title" tabindex="-1">Um apoio para entender o seu CAR</h1>
       <p>Estamos desenvolvendo uma ferramenta para ajudar pequenos produtores rurais a entender as informações do Cadastro Ambiental Rural (CAR) e encontrar orientação para os próximos passos.</p>
       <p class="notice"><strong>Esta é uma versão inicial.</strong> Consultas de cadastros, mapas e análises ainda não estão disponíveis.</p>
+      <a class="button" href="#status-title">Ver condições de acesso</a>
+      </div>
+      <aside class="intro-note" aria-labelledby="available-title">
+        <h2 id="available-title">O que você encontra agora</h2>
+        <ul>
+          <li>Informações sobre este projeto.</li>
+          <li>Verificação do serviço da aplicação.</li>
+          <li>Preparação da interface básica para acesso sem internet, quando o navegador permitir.</li>
+        </ul>
+      </aside>
     </section>
 
     <section class="status-section" aria-labelledby="status-title">
-      <h2 id="status-title">Condições de acesso</h2>
+      <div class="section-heading">
+      <h2 id="status-title" tabindex="-1">Condições de acesso</h2>
       <p>A conexão informada pelo navegador e o acesso ao serviço da aplicação são verificados separadamente.</p>
+      </div>
       <div class="status-grid">
         <section class="status-card" aria-labelledby="connection-title">
           <h3 id="connection-title">Conexão do navegador</h3>
           <p id="connection-status" class="status-text" role="status" aria-live="polite" aria-atomic="true">Aguardando verificação do navegador.</p>
-          <p>Esse aviso, sozinho, não confirma acesso à internet ou ao serviço.</p>
+          <p class="text-muted">Esse aviso, sozinho, não confirma acesso à internet ou ao serviço.</p>
         </section>
         <section class="status-card" aria-labelledby="api-title">
           <h3 id="api-title">Serviço da aplicação (API)</h3>
           <p id="api-status" class="status-text" role="status" aria-live="polite" aria-atomic="true">Aguardando verificação do serviço.</p>
-          <p>A verificação consulta o servidor e não utiliza uma resposta salva.</p>
-          <button id="check-api" type="button" hidden>Verificar serviço novamente</button>
+          <p class="text-muted">A verificação consulta o servidor e não utiliza uma resposta salva.</p>
+          <button id="check-api" class="button--secondary" type="button" hidden>Verificar serviço novamente</button>
         </section>
       </div>
       <noscript><p class="notice">O JavaScript está desativado. Você pode ler esta página, mas os indicadores e a preparação do acesso sem internet não serão atualizados.</p></noscript>
     </section>
 
-    <section class="offline-info" aria-labelledby="offline-title">
-      <h2 id="offline-title">Acesso sem internet</h2>
-      <p id="offline-status" role="status" aria-live="polite" aria-atomic="true">A preparação do acesso sem internet depende do suporte do navegador e do JavaScript.</p>
+    <section class="offline-info card" aria-labelledby="offline-title">
+      <p class="eyebrow">Para quando a conexão faltar</p>
+      <h2 id="offline-title" tabindex="-1">Acesso sem internet</h2>
+      <p id="offline-status" class="status-text" role="status" aria-live="polite" aria-atomic="true">A preparação do acesso sem internet depende do suporte do navegador e do JavaScript.</p>
       <p>Nesta etapa, apenas a interface básica pode ser guardada após um primeiro acesso com conexão. Dados de imóveis e análises não são armazenados. Novas consultas e análises dependentes do servidor exigirão conexão.</p>
       <p>O navegador pode remover os recursos salvos se faltar espaço ou se os dados do site forem apagados.</p>
     </section>

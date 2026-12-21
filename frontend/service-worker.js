@@ -1,7 +1,8 @@
 "use strict";
 
 const CACHE_PREFIX = "car-facil-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}v0.1.0`;
+// Revisão visual independente da versão 0.1.0 da API.
+const CACHE_NAME = `${CACHE_PREFIX}v0.1.0-ui.1`;
 const ESSENTIAL_PATHS = [
   "/",
   "/offline.html",

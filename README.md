@@ -37,6 +37,7 @@ As fontes de dados, a área de abrangência inicial e os critérios das análise
 - [Fontes públicas de dados](docs/data-sources.md): catálogo, evidências de acesso, condições de uso e bloqueios da investigação da Issue #5.
 - [Dicionário preliminar de dados](docs/data-dictionary.md): atributos da pequena amostra inspecionada e lacunas, sem definir o esquema do banco.
 - [Abrangência territorial](docs/territorial-coverage.md): comparação de candidatos e recomendação condicionada à revisão da equipe.
+- [Identidade visual e componentes](docs/design-system.md): tokens CSS, padrões reutilizáveis, exemplos documentais, validação da Issue #11 e roteiro manual.
 
 A lista de funcionalidades acima descreve o planejamento geral; as prioridades e pendências estão detalhadas nesses documentos. Checklist e cálculo quantitativo são complementares conforme as Issues consultadas. A consolidação da Issue #2 não representa implementação nem aprovação automática das propostas: a abrangência inicial, as fontes e outras decisões obrigatórias continuam pendentes de revisão da equipe.
 
@@ -94,6 +95,8 @@ O Service Worker apoiará a disponibilidade dos recursos da aplicação sem cone
 Sincronização avançada está fora do MVP. As políticas de atualização e descarte dos dados locais ainda serão detalhadas.
 
 ## Requisitos de qualidade
+
+Na Issue #11, em 21/12/2026, a página inicial e o fallback receberam identidade visual em verde, superfícies claras e componentes CSS compartilhados, sem dependências adicionais. No Chrome headless 159/Windows foram verificadas seis larguras entre 320 e 1440 pixels, ampliação de texto a 200%, foco/salto para conteúdo, estados de saúde e funcionamento offline com o servidor desligado. Os 62 testes existentes passaram com `-W error`. O cache visual passou a `car-facil-shell-v0.1.0-ui.1`, mantendo oito recursos e a API 0.1.0. Leitor de tela, zoom real do navegador, dispositivos físicos, instalação e navegadores adicionais continuam pendentes; os detalhes estão no design system.
 
 - **Responsividade:** permitir uso em telas pequenas e diferentes tamanhos de dispositivo.
 - **Linguagem simples:** usar português brasileiro claro, instruções diretas e explicações dos termos técnicos.

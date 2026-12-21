@@ -56,13 +56,13 @@ Os arquivos colocados futuramente em `frontend/assets` serão públicos e nunca 
 
 O worker está em `/service-worker.js`, com escopo `/`, e exige HTTPS ou uma origem local reconhecida como segura pelo navegador. O arquivo do worker usa `Cache-Control: no-cache`; o registro usa `updateViaCache: "none"`.
 
-Na instalação, o cache `car-facil-shell-v0.1.0` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
+Na instalação, o cache `car-facil-shell-v0.1.0-ui.1` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
 
 Navegações usam a rede primeiro. Somente a raiz, sem parâmetros, pode atualizar sua cópia no cache. Na falta de rede, a raiz usa sua cópia salva; outras navegações usam a página offline. Um erro HTTP recebido da rede é devolvido sem ser armazenado. Os recursos essenciais locais usam cache primeiro; recursos ausentes podem ser obtidos da rede e armazenados apenas se a resposta for bem-sucedida, da mesma origem e sem redirecionamento.
 
 Requisições da API, métodos diferentes de GET, outras origens e recursos fora da lista não são interceptados para armazenamento. Parâmetros de consulta não geram novas entradas. Não há cache de tiles, respostas cadastrais, dados de imóveis ou erros HTTP. Falhas de leitura ou gravação do cache não devem bloquear respostas online disponíveis.
 
-Ao alterar recursos da interface, a equipe deve incrementar a identificação do cache. A versão da aplicação aparece também na configuração Python, no HTML e no worker e deve ser mantida coerente em uma entrega. Cache local pode ser apagado ou removido pelo navegador; não é garantia de persistência.
+Ao alterar recursos da interface, a equipe deve incrementar a identificação do cache. Na Issue #11, o sufixo `ui.1` identifica a revisão visual da aplicação 0.1.0; a versão da API e do HTML permanece 0.1.0, sem alteração de contrato ou backend. Tokens, componentes e evidências estão em [design-system.md](design-system.md). Cache local pode ser apagado ou removido pelo navegador; não é garantia de persistência.
 
 ## Banco, mapas e próximas etapas
 

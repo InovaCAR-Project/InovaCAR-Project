@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#215c3b">
+  <meta name="theme-color" content="#235b3b">
   <title>Sem conexão — CAR Fácil</title>
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/main.css">
@@ -16,14 +16,17 @@
       <span class="brand-name">CAR Fácil</span>
     </div>
   </header>
-  <main id="main-content" class="container intro" tabindex="-1">
-    <h1>Não foi possível abrir esta página</h1>
+  <main id="main-content" class="container fallback" tabindex="-1">
+    <section class="card" aria-labelledby="offline-page-title">
+    <p class="eyebrow">Acesso interrompido</p>
+    <h1 id="offline-page-title">Não foi possível abrir esta página</h1>
     <p>A conexão ou o servidor pode estar indisponível. Você pode tentar abrir a página inicial que foi salva neste navegador.</p>
     <p><a class="action-link" href="/">Voltar à página inicial</a></p>
-    <p>Nesta versão, o acesso sem internet se limita à interface básica. Consultas de imóveis e análises ainda não estão disponíveis.</p>
+    <p class="alert">Nesta versão, o acesso sem internet se limita à interface básica. Consultas de imóveis e análises ainda não estão disponíveis.</p>
+    </section>
   </main>
   <footer class="site-footer">
-    <div class="container"><p>CAR Fácil · Nome provisório · Versão 0.1.0 · Em desenvolvimento</p></div>
+    <div class="container"><p>CAR Fácil · Nome provisório · Versão 0.1.0 · Em desenvolvimento</p><p>Projeto para o Desafio 1 do InovaCAR. Não é um produto oficial do governo, não substitui o SICAR e não realiza retificações oficiais.</p></div>
   </footer>
 </body>
 </html>
