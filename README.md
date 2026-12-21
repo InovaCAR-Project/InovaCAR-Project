@@ -55,9 +55,9 @@ Na Issue #5, a investigação de 17/12/2026 foi complementada em 21/12 pela insp
 | Processamento geoespacial complementar | Shapely e GeoPandas |
 | Versionamento e colaboração | Git e GitHub |
 
-Nesta fundação são utilizados HTML, CSS, JavaScript, Python, Flask, REST/JSON, manifesto web e Service Worker. PostgreSQL/PostGIS têm apenas uma configuração reservada e um script SQL manual. Leaflet, Dexie.js, IndexedDB para dados de imóveis, GeoJSON, Shapely e GeoPandas serão integrados nas próximas etapas; não foram instalados nem utilizados prematuramente.
+Nesta fundação são utilizados HTML, CSS, JavaScript, Python, Flask, REST/JSON, manifesto web e Service Worker. PostgreSQL/PostGIS têm um esquema inicial, migração manual e conexão sob demanda no Flask. O GeoJSON da #25 fornece a base demonstrativa sintética. Leaflet, Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados.
 
-As dependências de execução são Flask 3.1.3 e python-dotenv 1.2.2. pytest 9.0.3 é separado como dependência de desenvolvimento em `backend/requirements-dev.txt`. As três versões diretas estão fixadas e foram verificadas no `.venv`; `pip check` não encontrou requisitos inconsistentes. As versões transitivas observadas estão registradas no relatório, sem promessa de instalação integralmente reprodutível por lockfile.
+As dependências de execução estão fixadas em `backend/requirements.txt`, incluindo o Psycopg para conexões PostgreSQL. pytest 9.0.3 é uma dependência de desenvolvimento em `backend/requirements-dev.txt`.
 
 ## Arquitetura
 
@@ -135,6 +135,7 @@ backend/
   app/
     __init__.py
     config.py
+    database.py
     extensions.py
     routes/
       __init__.py
@@ -164,18 +165,22 @@ frontend/
     vendor/.gitkeep
 database/
   init/001_enable_postgis.sql
-  migrations/.gitkeep
+  migrations/001_create_imoveis.sql
 data/
-  samples/.gitkeep
+  samples/
+    README.md
+    imoveis-demonstrativos.geojson
 tests/
   backend/
     conftest.py
     test_app.py
     test_config.py
+    test_database.py
   test_frontend_assets.py
 docs/
   acceptance-criteria.md
   architecture.md
+  database.md
   mvp-scope.md
   requirements.md
   team-organization.md
@@ -234,7 +239,7 @@ Não é necessário criar `.env` para usar os padrões locais. Se desejar person
 | `APP_HOST` | `localhost` | Endereço de escuta do servidor local |
 | `APP_PORT` | `5000` | Porta de 1 a 65535 |
 | `APP_DEBUG` | `false` | Modo de depuração local, desabilitado por padrão |
-| `DATABASE_URL` | Vazio | Reservada; não abre conexões nesta etapa |
+| `DATABASE_URL` | Vazio | URL PostgreSQL usada ao solicitar uma conexão |
 
 Variáveis do processo prevalecem sobre o `.env`. Booleanos aceitam `true/false`, `1/0`, `yes/no` e `on/off`, sem distinção de maiúsculas. Valor vazio equivale a falso; outros valores são rejeitados. Debug deve ser ativado somente de forma deliberada no desenvolvimento local. Exceções não são propagadas ao cliente, inclusive na API com debug habilitado.
 
@@ -252,9 +257,9 @@ Variáveis do processo prevalecem sobre o `.env`. Booleanos aceitam `true/false`
 
 Esse retorno não comprova conexão com internet, disponibilidade de PostgreSQL ou acesso a qualquer fonte de dados. Erros da API usam JSON no formato `{"error": {"code": 404, "message": "Recurso da API não encontrado."}}`, com código HTTP correspondente e sem detalhes internos.
 
-### Preparação futura do banco
+### Preparação do banco
 
-`database/init/001_enable_postgis.sql` contém apenas `CREATE EXTENSION IF NOT EXISTS postgis;`. Sua execução é manual, idempotente e depende de um banco previamente criado, da extensão instalada no servidor e de permissões apropriadas. A aplicação não executa esse script, não cria bancos ou tabelas e não aplica migrações.
+Para habilitar PostGIS, aplicar a migração inicial e verificar a conexão em um banco descartável, siga o [guia do banco](docs/database.md). A preparação é manual e opcional para iniciar o Flask e usar o endpoint de saúde.
 
 ## Testes e verificações
 

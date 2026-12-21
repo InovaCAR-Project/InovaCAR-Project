@@ -1,6 +1,6 @@
 # Arquitetura da fundação técnica
 
-A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza um único servidor Flask na mesma origem. Não há funcionalidades de negócio, serviços externos, autenticação, banco conectado ou mapas nesta etapa.
+A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza um único servidor Flask na mesma origem. A fundação inclui um esquema PostgreSQL/PostGIS e suporte a conexão sob demanda.
 
 ## Responsabilidades
 
@@ -8,7 +8,8 @@ A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza u
 | --- | --- |
 | `backend/app/__init__.py` | Factory `create_app()`, configuração e registro dos Blueprints e handlers |
 | `backend/app/config.py` | Padrões locais, leitura do `.env` da raiz e precedência das variáveis do processo |
-| `backend/app/extensions.py` | Configuração do provedor JSON do Flask; nenhuma extensão de banco ou ORM |
+| `backend/app/extensions.py` | Configuração do provedor JSON e registro da limpeza do contexto Flask |
+| `backend/app/database.py` | Abertura sob demanda e encerramento da conexão PostgreSQL por contexto |
 | `backend/app/routes/api.py` | Exclusivamente o endpoint de saúde do processo |
 | `backend/app/routes/frontend.py` | Páginas explícitas e arquivos dentro de `frontend/assets`, com bloqueio de caminhos ocultos e travessia de diretórios |
 | `backend/app/utils/http.py` | Erros JSON da API e cabeçalhos HTTP comuns |
@@ -21,8 +22,8 @@ A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza u
 | `frontend/assets/vendor` | Reserva para bibliotecas locais futuras; sem downloads nesta etapa |
 | `frontend/manifest.webmanifest` e `service-worker.js` | Identificação da PWA e cache exclusivo dos recursos essenciais da interface |
 | `database/init` | Script manual para habilitar PostGIS, sem execução automática |
-| `database/migrations` | Reserva sem migrações implementadas |
-| `data/samples` | Reserva para exemplos sintéticos ou autorizados, sem dados reais |
+| `database/migrations` | Migração inicial versionada para cadastros, geometrias e proveniência |
+| `data/samples` | Base demonstrativa sintética da #25 |
 | `tests` | Testes de configuração, recursos locais e HTTP via test client |
 | `scripts/generate_icons.py` | Geração reproduzível dos dois ícones PNG, usando a biblioteca padrão |
 
@@ -36,7 +37,7 @@ O `.env` é procurado apenas na raiz do projeto, com caminho absoluto calculado 
 
 O servidor usa `localhost:5000` e debug desativado por padrão. `run.py` desativa o carregamento implícito de outros arquivos dotenv pelo Flask. `PROPAGATE_EXCEPTIONS` permanece falso para que erros internos sejam tratados, inclusive com debug local habilitado. O servidor pode registrar exceções no terminal do desenvolvedor; os detalhes não integram as respostas JSON.
 
-`DATABASE_URL` está preparada, mas não é consumida por drivers ou bibliotecas de persistência. Não há ORM, pool de conexões, migração automática ou verificação de banco na saúde.
+`get_db()` lê `DATABASE_URL` na primeira solicitação de conexão. O Psycopg abre a conexão, que é reutilizada até o fim do contexto de aplicação. A factory registra o fechamento. As migrações são aplicadas manualmente e a saúde verifica apenas o processo Flask.
 
 ## Contrato HTTP atual
 
@@ -66,9 +67,9 @@ Ao alterar recursos da interface, a equipe deve incrementar a identificação do
 
 ## Banco, mapas e próximas etapas
 
-O SQL de inicialização contém apenas `CREATE EXTENSION IF NOT EXISTS postgis;`. Requer banco já criado, PostGIS instalado no servidor e permissão apropriada. Não foi executado nesta etapa.
+O script de inicialização habilita PostGIS no banco escolhido. A migração versionada cria `public.imoveis` e seus índices. O modelo, as dependências entre Issues e os comandos de instalação e verificação local estão no [guia do banco](database.md).
 
-PostgreSQL/PostGIS, Leaflet, Dexie.js/IndexedDB, GeoJSON, Shapely e GeoPandas serão integrados quando houver uma funcionalidade aprovada que os utilize. A arquitetura futura será interface → Flask → PostgreSQL/PostGIS, com respostas JSON/GeoJSON; análises e novas consultas dependentes do servidor não funcionarão offline. Fontes e área de abrangência continuam indefinidas.
+A consulta e a entrega de geometrias ao frontend serão implementadas nas Issues #19 e #20. Leaflet, Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados. Análises e novas consultas dependentes do servidor exigirão conexão. Fontes e área de abrangência continuam indefinidas.
 
 Para colaboração entre três desenvolvedores, recomenda-se alinhar contratos antes de alterar as fronteiras entre interface, rotas e dados, trabalhar em alterações isoladas e revisar mudanças que atinjam arquivos compartilhados. Não foi imposta uma estratégia definitiva de branches.
 
