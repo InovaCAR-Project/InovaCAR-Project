@@ -34,8 +34,13 @@ As fontes de dados, a área de abrangência inicial e os critérios das análise
 - [Requisitos funcionais e não funcionais](docs/requirements.md): catálogo com identificadores, prioridades e critérios de aceite propostos.
 - [Escopo e prioridades do MVP](docs/mvp-scope.md): fontes consultadas, limites, abrangência territorial, vínculos com Issues e decisões pendentes.
 - [Critérios de aceite](docs/acceptance-criteria.md): matriz por módulo, dependências, fluxo integrado online/offline e cenários de falha.
+- [Fontes públicas de dados](docs/data-sources.md): catálogo, evidências de acesso, condições de uso e bloqueios da investigação da Issue #5.
+- [Dicionário preliminar de dados](docs/data-dictionary.md): atributos da pequena amostra inspecionada e lacunas, sem definir o esquema do banco.
+- [Abrangência territorial](docs/territorial-coverage.md): comparação de candidatos e recomendação condicionada à revisão da equipe.
 
 A lista de funcionalidades acima descreve o planejamento geral; as prioridades e pendências estão detalhadas nesses documentos. Checklist e cálculo quantitativo são complementares conforme as Issues consultadas. A consolidação da Issue #2 não representa implementação nem aprovação automática das propostas: a abrangência inicial, as fontes e outras decisões obrigatórias continuam pendentes de revisão da equipe.
+
+Na Issue #5, a investigação de 17/12/2026 foi complementada em 21/12 pela inspeção do GeoPackage DF disponibilizado pelo desenvolvedor, que confirmou download direto da Consulta Pública, sem alterações. Foram lidos 20.833 registros e geometrias MultiPolygon individualmente válidas em GEOS. Há 511 datas de atualização nulas, 50 grupos de blobs geométricos iguais envolvendo 101 registros com códigos distintos e divergência entre EPSG:4326 nas tabelas GeoPackage e 4674 no dicionário interno. O DF é tecnicamente viável para preparação controlada, mas direitos de uso, CRS e aprovação ambiental/territorial continuam pendentes; a Issue #5 não está concluída. O arquivo bruto já estava não rastreado na árvore local e não foi incluído no versionamento pelo agente; deve permanecer fora da publicação.
 
 ## Tecnologias atuais e planejadas
 
