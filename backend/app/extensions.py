@@ -1,6 +1,9 @@
-"""Configuração do provedor JSON do Flask; sem extensões de banco nesta etapa."""
+"""Configuração do JSON e do encerramento da conexão PostgreSQL."""
+
+from .database import close_db
 
 
 def init_extensions(app):
-    """Mantém legíveis as mensagens em português nas respostas JSON."""
+    """Configura o JSON e registra a limpeza do contexto Flask."""
     app.json.ensure_ascii = False
+    app.teardown_appcontext(close_db)
