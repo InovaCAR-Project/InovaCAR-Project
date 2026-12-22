@@ -11,6 +11,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/assets/css/main.css">
   <script src="/assets/js/cadastral-search.js" defer></script>
+  <script src="/assets/js/cadastral-result.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
 </head>
 <body>
@@ -62,9 +63,18 @@
       </form>
     </section>
 
+    <section id="cadastral-result" class="cadastral-result" aria-labelledby="result-title" hidden>
+      <div class="section-heading">
+        <h2 id="result-title" tabindex="-1">Informações do cadastro</h2>
+        <p>Confira a origem, as datas e as limitações dos dados apresentados.</p>
+      </div>
+      <div data-result-content></div>
+      <p class="alert alert--warning">Cadastro ativo não comprova regularidade ambiental ou fundiária, titularidade, ausência de conflitos ou validação oficial do imóvel. A área declarada não é uma medição geométrica feita pelo CAR Fácil. As interpretações exigem revisão especializada.</p>
+    </section>
+
     <section class="project-info" aria-labelledby="about-title">
       <h2 id="about-title" tabindex="-1">Sobre o projeto</h2>
-      <p>O CAR Fácil está sendo desenvolvido para ajudar pequenos produtores rurais a entender as informações do CAR e organizar os próximos passos. Mapas, análises e apresentação de dados do imóvel serão desenvolvidos em outras etapas.</p>
+      <p>O CAR Fácil está sendo desenvolvido para ajudar pequenos produtores rurais a entender as informações do CAR e organizar os próximos passos. A apresentação cadastral está preparada, mas depende do futuro serviço de consulta. Mapas e análises serão desenvolvidos em outras etapas.</p>
     </section>
 
     <section class="status-section" aria-labelledby="status-title">

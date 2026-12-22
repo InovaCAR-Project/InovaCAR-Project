@@ -4,7 +4,7 @@ Refinamento da Issue #11 em 21/12/2026. Nome e ícone da muda continuam provisó
 
 ## Organização
 
-Página inicial: formulário de código em destaque, explicação do projeto, condições de acesso e limites offline. A Issue #12 acrescentou entrada e validação local, sem disponibilizar consulta cadastral real. A navegação leva somente a títulos existentes na própria página. O botão de verificação de serviço consulta a saúde do processo; conexão do navegador, saúde e consulta cadastral permanecem separados. O fallback oferece retorno à página inicial com os mesmos estilos.
+Página inicial: formulário de código em destaque, área de resultados inicialmente oculta, explicação do projeto, condições de acesso e limites offline. A Issue #12 acrescentou entrada e validação local; a #13 preparou a apresentação, sem disponibilizar consulta cadastral real. A navegação leva somente a títulos existentes na própria página. O botão de verificação de serviço consulta a saúde do processo; conexão do navegador, saúde e consulta cadastral permanecem separados. O fallback oferece retorno à página inicial com os mesmos estilos.
 
 Todos os estilos estão em `frontend/assets/css/main.css`: tokens, base, marca/navegação, superfícies/mensagens, controles e composição. Classes de componente não dependem dos IDs do JavaScript; os IDs existentes foram preservados. Não há framework, pré-processador, fonte remota, CDN ou nova biblioteca.
 
@@ -87,7 +87,7 @@ Campo, ajuda, erro e alertas agora são reutilizados no formulário da Issue #12
 
 Preservar salto para conteúdo, landmarks, títulos, foco e controles nativos. Alvos de navegação podem receber foco com `tabindex="-1"` sem entrar na ordem de Tab. Não remover outline, reduzir fonte para caber, usar apenas ícones em erros ou inventar resultados em regiões ao vivo. CSS respeita movimento reduzido e trata controles desabilitados em cores forçadas; não substitui teste humano.
 
-Cache atual: **`car-facil-shell-v0.1.0-ui.2`**, com nove recursos: os oito da #11 e o script `cadastral-search.js` da #12. Ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos foram preservados. Backend permanece 0.1.0; não há códigos/resultados de imóveis armazenados ou novas análises sem servidor.
+Cache atual: **`car-facil-shell-v0.1.0-ui.3`**, com dez recursos: os oito da #11 e os scripts `cadastral-search.js` da #12 e `cadastral-result.js` da #13. Ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos foram preservados. Backend permanece 0.1.0; não há códigos/resultados de imóveis armazenados ou novas análises sem servidor.
 
 ## Roteiro manual restante
 
@@ -95,7 +95,7 @@ Na raiz, iniciar `.\.venv\Scripts\python.exe -m backend.run`; abrir `http://loca
 
 1. Conferir início e `/offline.html` em telas estreitas, tablet e desktop; repetir com zoom real de 200%/400% e fonte personalizada. Verificar leitura, corte e rolagem horizontal.
 2. Usar Tab/Shift+Tab/Enter/Espaço no salto para conteúdo, links e botão de saúde; conferir foco, ativação e ausência de bloqueio. Validar anúncios com leitor de tela disponível, sem instalar automaticamente.
-3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache atual com nove recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
+3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache atual com dez recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
 4. Desligar servidor e rede; reabrir raiz e caminho não salvo. Conferir interface/fallback e indisponibilidade do serviço; reiniciar e verificar recuperação. Desativar JavaScript e conferir aviso e leitura.
 5. Revisar dispositivos físicos, alto contraste, preferências do sistema, instalação da PWA e navegadores adicionais. Essas verificações e avaliação com produtores não são substituídas por emulação.
 
@@ -123,3 +123,11 @@ O primeiro ensaio de ampliação revelou overflow real, corrigido com quebras de
 Os critérios documentais, visuais e de preservação da fundação foram atendidos no ambiente registrado. Não se declara conformidade integral eMAG/WCAG 2.2 AA, validação com produtores, instalação da PWA ou compatibilidade universal. Revisão humana de aparência/usabilidade, leitor de tela, zoom real 200%/400%, dispositivos físicos, cores forçadas e outros navegadores permanecem pendentes. A Issue não foi encerrada e seu aceite cabe à equipe.
 
 Na #12 foram preservados os tokens e contrastes da #11. O formulário acrescenta `.search-form`, `.search-status`, `.code-example`, `.search-help` e usa atributos nativos required/readonly/disabled, aria-invalid, descrições associadas e estado ao vivo. A apresentação principal usa mais espaço para o formulário em desktop e uma coluna em celular. O registro de 22/12, com 45 testes JavaScript, resultados Python e validação de botão/Enter, campos e offline, está no documento da consulta; não altera retroativamente os resultados históricos acima.
+
+## Apresentação cadastral — Issue #13
+
+Em 22/12/2026, foram reutilizados tokens, `.card`, `.alert`, `.alert--warning` e títulos existentes. `.cadastral-result`, `.result-grid`, `.result-list` e `.result-limitations` cuidam somente da composição. Cinco grupos usam h3 e pares `dl/dt/dd`, em uma coluna e duas a partir de 42rem. Código e textos longos quebram sem ocultar overflow. Natureza dos dados, lacunas e limites são mensagens textuais, sem depender de cores.
+
+O h2 de resultados recebe foco após renderização válida; ao limpar, o foco volta ao campo se estava na seção. O formulário preserva a região de estado live polite. A origem não é convertida em link recebido. Datas cadastrais e da base ficam separadas. O aviso estático impede associar cadastro ativo a regularidade ou titularidade.
+
+Chrome headless 159.0.8154.113: apresentação sintética isolada em 320/360/390/768/1024/1440 px, sem overflow; capturas 390/1440 revisadas. Fonte raiz a 200% em 320 px e foco programático no título/retorno ao campo foram verificados. Tokens de cor não mudaram, preservando os contrastes calculados da #11. Leitor de tela, zoom real, dispositivos físicos, preferências de alto contraste e revisão especializada ainda exigem avaliação humana. O [documento da apresentação](cadastral-result.md) contém evidências, roteiro isolado e limites; não se declara acessibilidade integral ou integração com API real.

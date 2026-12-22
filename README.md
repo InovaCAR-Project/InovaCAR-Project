@@ -4,7 +4,7 @@
 
 Aplicação acessível de consulta, visualização territorial, orientação e apoio à retificação do Cadastro Ambiental Rural (CAR), voltada a pequenos produtores rurais com pouca familiaridade tecnológica e conectividade limitada.
 
-A estrutura inicial contém uma aplicação Flask com Application Factory, uma interface de entrada e validação local do código CAR, um endpoint de saúde, a base de uma PWA e testes automatizados. A consulta cadastral real, a apresentação de informações do imóvel e as análises ainda não estão implementadas. As fontes de dados e o licenciamento permanecem pendentes de decisão da equipe.
+A estrutura inicial contém uma aplicação Flask com Application Factory, entrada e validação local do código CAR, uma área de apresentação cadastral preparada para integração, um endpoint de saúde, a base de uma PWA e testes automatizados. A apresentação foi verificada com registros sintéticos em testes isolados; o serviço padrão continua indisponível, sem resultados fictícios. A consulta cadastral real e as análises ainda não estão implementadas. As fontes de dados e o licenciamento permanecem pendentes de decisão da equipe.
 
 Na validação da Issue #32, em 14/12/2026, o `.venv` preparado manualmente foi identificado com Python 3.12.0 e Flask 3.1.3. Os 62 testes automatizados passaram, sem falhas ou testes ignorados. A inicialização do Flask, a API e os recursos públicos foram verificados por HTTP real; o funcionamento online/offline também foi exercitado no Chrome headless 158 no Windows. A instalação da PWA pelo usuário e a validação em outros navegadores permanecem pendentes. Consulte o [relatório de validação](docs/validation-issue32.md) para evidências, limites e verificações manuais.
 
@@ -39,6 +39,7 @@ As fontes de dados, a área de abrangência inicial e os critérios das análise
 - [Abrangência territorial](docs/territorial-coverage.md): comparação de candidatos e recomendação condicionada à revisão da equipe.
 - [Identidade visual e componentes](docs/design-system.md): tokens CSS, padrões reutilizáveis, exemplos documentais, validação da Issue #11 e roteiro manual.
 - [Interface de consulta cadastral](docs/cadastral-search.md): formulário da Issue #12, regras/fontes, estados testáveis, integração futura e evidências.
+- [Apresentação cadastral](docs/cadastral-result.md): área de resultados da Issue #13, modelo interno proposto, formatação, origem, limites e evidências com dados sintéticos.
 
 A lista de funcionalidades acima descreve o planejamento geral; as prioridades e pendências estão detalhadas nesses documentos. Checklist e cálculo quantitativo são complementares conforme as Issues consultadas. A consolidação da Issue #2 não representa implementação nem aprovação automática das propostas: a abrangência inicial, as fontes e outras decisões obrigatórias continuam pendentes de revisão da equipe.
 
@@ -46,7 +47,7 @@ Na Issue #5, a investigação de 17/12/2026 foi complementada em 21/12 pela insp
 
 ## Tecnologias atuais e planejadas
 
-Na Issue #12, em 22/12/2026, a consulta por código passou a ser a ação principal da interface. O formulário confere formato e normaliza a entrada, mas informa que o serviço cadastral ainda está indisponível, sem chamar endpoint inexistente. Encontrado/não encontrado e falhas do futuro serviço foram exercitados somente com simulações isoladas. A saúde continua independente. O cache `car-facil-shell-v0.1.0-ui.2` inclui nove recursos locais; não armazena códigos ou resultados cadastrais. A consulta real depende da #19 e a apresentação do resultado, da #13.
+Na Issue #12, em 22/12/2026, a consulta por código passou a ser a ação principal da interface. O formulário confere formato e normaliza a entrada, mas informa que o serviço cadastral ainda está indisponível, sem chamar endpoint inexistente. A #13 acrescenta cinco grupos de informações, origem e datas distintas, validação do resultado e limpeza em novas consultas, edição, erro ou cancelamento. Encontrado/não encontrado e apresentação foram exercitados somente com serviços e registros sintéticos isolados. A saúde continua independente. O cache atual `car-facil-shell-v0.1.0-ui.3` inclui dez recursos locais; não armazena códigos ou resultados cadastrais. A consulta real depende da #19, inclusive do acordo sobre o contrato HTTP.
 
 | Camada ou finalidade | Tecnologias |
 | --- | --- |
@@ -165,6 +166,7 @@ frontend/
     css/main.css
     js/app.js
     js/cadastral-search.js
+    js/cadastral-result.js
     icons/
       icon.svg
       icon-192.png
@@ -184,6 +186,9 @@ tests/
     test_config.py
     test_database.py
   test_frontend_assets.py
+  frontend/
+    cadastral-search.test.cjs
+    cadastral-result.test.cjs
 docs/
   acceptance-criteria.md
   architecture.md
@@ -292,11 +297,19 @@ Foram verificados por HTTP real os três modos documentados de inicialização, 
 
 As verificações anteriores em DOM/cache simulados continuam sendo evidência complementar. A automação do Chrome utilizou o Node.js já disponível, apenas como ferramenta local opcional e sem instalar pacotes; Node.js não é dependência de execução da aplicação.
 
+Na verificação da #13 em 22/12/2026, os testes Python com `-W error` tiveram **62 aprovados, zero falhas e um módulo ignorado** por ausência de Psycopg (`tests/backend/test_database.py`). Não houve uso do banco nem instalação. Com Node 24.18.0, o comando abaixo executou **117 testes JavaScript aprovados, zero falhas/ignorados**, incluindo os 45 existentes da #12:
+
+```powershell
+node --test --test-isolation=none tests/frontend/cadastral-search.test.cjs tests/frontend/cadastral-result.test.cjs
+```
+
+No Chrome headless 159.0.8154.113, foram verificados o fluxo padrão sem resultado, a apresentação sintética isolada, rejeição de incompatibilidades, limpeza, foco, segurança de texto, ausência de persistência e cache/offline. Larguras de 320 a 1440 px e ampliação da fonte raiz a 200% não apresentaram overflow. Isso não comprova integração cadastral nem conformidade integral de acessibilidade; roteiro, evidências e pendências estão em [cadastral-result.md](docs/cadastral-result.md).
+
 ### Verificação manual da PWA e da interface
 
 1. Inicie o servidor e abra a página em `http://localhost:5000/`, mantendo essa mesma origem durante todo o roteiro: `localhost` e `127.0.0.1` têm registros e caches distintos.
 2. Confira a resposta real da API, o aviso de desenvolvimento e a navegação por teclado.
-3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto, o Service Worker ativo e os nove recursos do cache nas ferramentas do navegador, incluindo o JavaScript do formulário.
+3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto, o Service Worker ativo e os dez recursos do cache `car-facil-shell-v0.1.0-ui.3` nas ferramentas do navegador, incluindo os scripts do formulário e da apresentação.
 4. Recarregue a página após a ativação. Pare o servidor com `Ctrl+C`, ative o modo offline nas ferramentas do navegador e reabra a raiz; a interface deve aparecer, e a API deve indicar falha de acesso.
 5. Sem conexão, navegue para `/verificacao-offline`, um caminho não armazenado, para verificar a página offline e o link de retorno à raiz. Desative o modo offline, reinicie o servidor e use o botão de verificação para consultar o serviço novamente.
 6. Para as verificações ainda pendentes de instalação, leitores de tela e navegadores adicionais, siga o roteiro detalhado em [docs/validation-issue32.md](docs/validation-issue32.md).

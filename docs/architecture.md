@@ -17,8 +17,10 @@ A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza u
 | `backend/app/repositories` | Reservado ao futuro acesso a dados, sem implementação nesta etapa |
 | `backend/app/models` | Reservado às futuras representações de dados, sem implementação nesta etapa |
 | `backend/run.py` | Ponto de entrada local, como módulo ou script |
-| `frontend/index.html` e `offline.html` | Formulário de código com validação local, conteúdo informativo e fallback, sem serviço cadastral |
+| `frontend/index.html` e `offline.html` | Formulário de código, área de resultados inicialmente oculta, conteúdo informativo e fallback, sem serviço cadastral |
 | `frontend/assets/js/cadastral-search.js` | Validação, controlador testável e vínculo do formulário; adaptador padrão sem requisição cadastral |
+| `frontend/assets/js/cadastral-result.js` | Modelo de apresentação proposto, formatação, validação e renderização/limpeza de resultados; sem acesso a dados ou persistência |
+| `frontend/assets/js/app.js` | Composição dos módulos da interface, indicadores independentes de saúde/conexão e registro do worker |
 | `frontend/assets/css` e `js` | Apresentação e comportamento separados do HTML |
 | `frontend/assets/vendor` | Reserva para bibliotecas locais futuras; sem downloads nesta etapa |
 | `frontend/manifest.webmanifest` e `service-worker.js` | Identificação da PWA e cache exclusivo dos recursos essenciais da interface |
@@ -58,7 +60,7 @@ Os arquivos colocados futuramente em `frontend/assets` serão públicos e nunca 
 
 O worker está em `/service-worker.js`, com escopo `/`, e exige HTTPS ou uma origem local reconhecida como segura pelo navegador. O arquivo do worker usa `Cache-Control: no-cache`; o registro usa `updateViaCache: "none"`.
 
-Na instalação, o cache `car-facil-shell-v0.1.0-ui.2` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. São nove recursos, com o script de consulta da #12 incluído; valores digitados e resultados cadastrais não são armazenados. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
+Na instalação, o cache `car-facil-shell-v0.1.0-ui.3` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. São dez recursos, incluindo os scripts de consulta da #12 e de apresentação da #13; valores digitados e resultados cadastrais não são armazenados. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
 
 Navegações usam a rede primeiro. Somente a raiz, sem parâmetros, pode atualizar sua cópia no cache. Na falta de rede, a raiz usa sua cópia salva; outras navegações usam a página offline. Um erro HTTP recebido da rede é devolvido sem ser armazenado. Os recursos essenciais locais usam cache primeiro; recursos ausentes podem ser obtidos da rede e armazenados apenas se a resposta for bem-sucedida, da mesma origem e sem redirecionamento.
 
@@ -66,7 +68,9 @@ Requisições da API, métodos diferentes de GET, outras origens e recursos fora
 
 Ao alterar recursos da interface, a equipe deve incrementar a identificação do cache. Na Issue #11, o sufixo `ui.1` identifica a revisão visual da aplicação 0.1.0; a versão da API e do HTML permanece 0.1.0, sem alteração de contrato ou backend. Tokens, componentes e evidências estão em [design-system.md](design-system.md). Cache local pode ser apagado ou removido pelo navegador; não é garantia de persistência.
 
-Na Issue #12, `ui.2` acrescenta a interface de entrada/validação e um adaptador interno que informa indisponibilidade sem fetch. O único endpoint de API continua sendo saúde. Contrato HTTP de consulta, uso do banco e apresentação cadastral permanecem nas etapas próprias; [cadastral-search.md](cadastral-search.md) documenta os pontos de acordo e distingue simulações de integração real.
+Na Issue #12, `ui.2` acrescentou a interface de entrada/validação e um adaptador interno que informa indisponibilidade sem fetch. Na #13, `ui.3` acrescenta a apresentação por meio do callback síncrono `onResult(record, { code })`. O vínculo do formulário exige confirmação explícita `true` do consumidor antes de anunciar sucesso. Falhas de apresentação são resposta inesperada; não viram falha de comunicação. Estados diferentes de sucesso limpam os cards, e o código atual deve corresponder ao resultado. A montagem usa fragmento e `textContent`, sem persistência ou links recebidos.
+
+O único endpoint de API continua sendo saúde. O modelo de apresentação é proposta interna, sujeita ao acordo com a #19; não define contrato HTTP nem integração oficial. [cadastral-search.md](cadastral-search.md) e [cadastral-result.md](cadastral-result.md) distinguem testes sintéticos de integração real. Nenhum banco foi usado na #13.
 
 ## Banco, mapas e próximas etapas
 

@@ -100,7 +100,21 @@
   });
   updateConnectionStatus();
   if (typeof CarFacilSearch !== "undefined") {
-    CarFacilSearch.bindForm(document.getElementById("car-search-form"));
+    const form = document.getElementById("car-search-form");
+    const input = document.getElementById("car-code");
+    const view = typeof CarFacilResult !== "undefined" ? CarFacilResult.createView(
+      document.getElementById("cadastral-result"), { returnFocus: () => input.focus() },
+    ) : null;
+    CarFacilSearch.bindForm(form, {
+      onState: ({ state }) => { if (state !== "success") view?.clear(); },
+      onResult: (record, context) => {
+        const current = CarFacilSearch.validateCarCode(input.value);
+        if (!view || !current.valid || current.code !== context.code) {
+          throw new Error("Resultado não pode ser apresentado para esta consulta.");
+        }
+        return view.show(record, context);
+      },
+    });
   }
   checkApi();
   prepareOfflineAccess();
