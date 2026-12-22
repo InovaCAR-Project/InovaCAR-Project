@@ -2,13 +2,14 @@
 
 const CACHE_PREFIX = "car-facil-shell-";
 // Revisão visual independente da versão 0.1.0 da API.
-const CACHE_NAME = `${CACHE_PREFIX}v0.1.0-ui.2`;
+const CACHE_NAME = `${CACHE_PREFIX}v0.1.0-ui.3`;
 const ESSENTIAL_PATHS = [
   "/",
   "/offline.html",
   "/assets/css/main.css",
   "/assets/js/app.js",
   "/assets/js/cadastral-search.js",
+  "/assets/js/cadastral-result.js",
   "/manifest.webmanifest",
   "/assets/icons/icon.svg",
   "/assets/icons/icon-192.png",

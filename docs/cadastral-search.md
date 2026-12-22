@@ -1,6 +1,6 @@
 # Interface de consulta por código CAR — Issue #12
 
-Implementação e verificação em **22/12/2026**. A página inicial contém formulário, validação local e mensagens de estado. **Não há consulta cadastral real:** a Issue #19 ainda precisa definir e implementar o serviço; a apresentação de informações do imóvel pertence à #13. Saúde disponível não significa consulta cadastral disponível.
+Implementação e verificação em **22/12/2026**, complementadas pela #13. A página inicial contém formulário, validação local, mensagens de estado e área de apresentação inicialmente oculta. **Não há consulta cadastral real:** a Issue #19 ainda precisa definir e implementar o serviço. A [apresentação da #13](cadastral-result.md) foi verificada somente com registros sintéticos em testes isolados. Saúde disponível não significa consulta cadastral disponível.
 
 ## Estrutura e comportamento entregue
 
@@ -36,7 +36,7 @@ Máscaras ilustrativas, sem imóvel real: `UF-0000000-XXXXXXXXXXXXXXXXXXXXXXXXXX
 
 ## Organização do JavaScript e interface interna
 
-`cadastral-search.js` é um script local carregado com defer antes de `app.js`. O namespace lexical `CarFacilSearch` expõe funções puras `normalizeCarCode`/`validateCarCode`, a fábrica `createController` e `bindForm`. Não há dependência nova, módulos remotos ou configuração pública de mock. `app.js` apenas conecta o formulário e mantém saúde/offline independentes.
+`cadastral-search.js` é um script local carregado com defer antes de `cadastral-result.js` e `app.js`. O namespace lexical `CarFacilSearch` expõe funções puras `normalizeCarCode`/`validateCarCode`, a fábrica `createController` e `bindForm`. Não há dependência nova, módulos remotos ou configuração pública de mock. `app.js` conecta formulário e apresentação, mantendo saúde/offline independentes.
 
 `normalizeCarCode` aplica trim, maiúsculas e remoção de pontos, sem comprovar formato. Sempre validar a entrada original com `validateCarCode`: ela confere caracteres e separadores antes de chamar a normalização, impedindo que pontos mal posicionados sejam aceitos por remoção prévia.
 
@@ -46,12 +46,14 @@ A fábrica recebe funções injetáveis para testes e integração futura. O ser
 | --- | --- |
 | `{ kind: "unavailable" }` | Serviço cadastral indisponível; é o único retorno do adaptador padrão atual. Não usa fetch nem fabrica cadastro. |
 | `{ kind: "not-found" }` | Ausência na base consultada, com aviso de que não comprova ausência no SICAR. Exercitado somente em testes. |
-| `{ kind: "found", record: objeto }` | Resultado opaco entregue ao callback `onResult`, ponto de composição para a #13. Não são definidos campos cadastrais nem cards de resultado. Exercitado somente em testes. |
+| `{ kind: "found", record: objeto }` | Entregue a `onResult(record, { code })`; o consumidor da #13 valida o modelo, confere o código atual e apresenta os cards. O vínculo do formulário exige retorno síncrono `true` para sucesso. Exercitado somente em testes. |
 | Outra resposta | Resposta inesperada, sem exibir detalhes recebidos. |
 
 O controlador fornece `submit` e `cancel`. Rejeições são convertidas em mensagens seguras. O prazo padrão de espera é 10 segundos, configurável internamente; aborta a operação e ignora respostas tardias. Cancelar invalida a operação anterior, permitindo nova submissão sem resultado fora de ordem. Cancelamento antes de iniciar o serviço nem sequer chama o adaptador. Isso não estabelece timeout HTTP definitivo.
 
-`record` precisa ser um objeto não nulo e não array; é opaco e não validado como cadastro oficial nesta etapa. O futuro adaptador da #19 deverá validar o contrato real antes de produzir `found`; a #13 deverá preservar fonte, datas, lacunas e renderização segura. Não há evento global com dados cadastrais, estado de mock ativável por URL ou resultado sintético no fluxo normal.
+O controlador exige `record` objeto não nulo e não array; o consumidor da #13 aplica a validação adicional descrita em [cadastral-result.md](cadastral-result.md). O futuro adaptador da #19 ainda deverá validar o contrato real antes de produzir `found`. Erro do callback, recusa explícita ou callback assíncrono fora do protocolo síncrono resultam em `unexpected-response`, sem expor detalhes ou anunciar falha de comunicação. No controlador desacoplado, consumidores legados sem retorno continuam aceitos; `bindForm` exige explicitamente `true`, impedindo sucesso visual sem confirmação de apresentação.
+
+O hook `onState` da composição limpa a seção em qualquer estado diferente de `success`, incluindo validação/início, edição/cancelamento, erro e indisponibilidade. `pagehide` também cancela e esvazia o campo. A proteção de sequência ignora respostas tardias e cancelamento durante o callback. Não há evento global com dados cadastrais, estado de mock ativável por URL ou resultado sintético no fluxo normal.
 
 ## Estados e evidência disponível
 
@@ -67,7 +69,7 @@ O controlador fornece `submit` e `cancel`. Rejeições são convertidas em mensa
 | `timeout` | Informa demora e libera controles | Somente testes com serviço pendente e prazo reduzido |
 | `unexpected-response` | Recusa resposta incompatível | Somente testes com respostas inválidas |
 | `not-found` | Limita ausência à base consultada | Somente testes; depende da #19 para uso real |
-| `success` | Entrega resultado opaco e informa limite da apresentação | Somente testes; depende das #19/#13 para uso real |
+| `success` | Resultado validado, cards apresentados e foco no título | Somente testes sintéticos; depende da #19 para uso real |
 
 O serviço padrão não consulta o endpoint de saúde para decidir existência/ausência do cadastro. A única requisição de API continua sendo a verificação independente de saúde. Nenhum erro de rede vira automaticamente “não encontrado”.
 
@@ -75,18 +77,20 @@ O serviço padrão não consulta o endpoint de saúde para decidir existência/a
 
 Mensagens são definidas localmente e escritas por `textContent`. Não há `innerHTML`, logs de código, cookies, Local Storage, Session Storage, IndexedDB ou persistência cadastral. O código permanece apenas na memória da página durante a interação; `pagehide` limpa o campo e cancela operações para reduzir retenção no histórico. Preferências de preenchimento do próprio navegador/extensões não são garantidas pelo projeto.
 
-O cache passou a **`car-facil-shell-v0.1.0-ui.2`**, com **nove** recursos: os oito anteriores e `/assets/js/cadastral-search.js`. Guardar a resposta HTML original não serializa valores digitados no DOM. Código e respostas cadastrais não integram o cache; API continua excluída. Mesmas estratégias, prefixo, escopo e ciclo sem skipWaiting. Não há consulta nova ou análise offline; somente a interface previamente preparada.
+O cache atual é **`car-facil-shell-v0.1.0-ui.3`**, com **dez** recursos: os oito da #11 e os scripts locais de consulta e apresentação. Guardar a resposta HTML original não serializa valores digitados ou recebidos no DOM. Código e respostas cadastrais não integram o cache; API continua excluída. Mesmas estratégias, prefixo, escopo e ciclo sem skipWaiting. Não há consulta nova ou análise offline; somente a interface previamente preparada.
 
 ## Pontos a acordar com backend e apresentação
 
 - **#19:** método/URL, transporte do código, representação canônica aceita, status HTTP, formato do corpo, cobertura, ausência, indisponibilidade, datas, origem e limites. Nenhuma URL de consulta é proposta como implementação existente.
 - **#22:** repetir validação no servidor, sanitizar exceções e distinguir falhas; a validação no cliente não é controle suficiente de segurança.
-- **#13:** definir o consumidor de `onResult` e os campos aprovados, mantendo lacunas e metadados, sem acoplamento ao schema bruto.
+- **#13/#19:** revisar conjuntamente a proposta do modelo de apresentação já implementado, os campos obrigatórios, unidades, origem e datas; ainda não é contrato HTTP aprovado.
 - **#31:** harmonizar os indicadores com a capacidade real de consulta. Nesta entrega, a saúde do processo continua independente e não existe atualização/salvamento cadastral.
 
 As Issues #12/#13/#19/#22/#31 foram consultadas somente para leitura em 22/12/2026. DEC-001/002/003/004/008 não são aprovadas por esta implementação. Não foi usado PostgreSQL/PostGIS, criado endpoint, importador, mapa ou armazenamento de imóveis.
 
 ## Testes e resultados
+
+O registro abaixo corresponde à entrega original da #12. A execução após a #13 preservou os 45 testes existentes e totalizou **117 aprovados, zero falhas/ignorados** nas duas suítes JavaScript; Python manteve 62 aprovados e um módulo ignorado por falta de Psycopg. Cache atual com dez recursos, apresentação, limpeza e testes adicionais estão em [cadastral-result.md](cadastral-result.md). Os números históricos a seguir não são reescritos como evidência da nova apresentação.
 
 Comandos executados na raiz, sem instalação:
 
@@ -112,6 +116,6 @@ node --check frontend/service-worker.js
 2. Usar código do próprio recibo, sem publicar capturas ou logs. Conferir apenas aceitação de formato e aviso de indisponibilidade; **não esperar resultado cadastral**. Para repetir testes automatizados, usar somente as entradas sintéticas já identificadas nos testes.
 3. Usar Tab/Shift+Tab/Enter/Espaço, abrir a orientação sobre o recibo e conferir foco. Com leitor de tela disponível, verificar anúncios e descrições; revisão humana permanece pendente.
 4. Repetir em dispositivo físico e outros navegadores, zoom real de 200%/400%, fonte personalizada e cores forçadas. As cores/tokens da #11 foram preservados; razões e limites estão em [design-system.md](design-system.md).
-5. Após preparar o cache online, fechar todas as abas da origem e reabrir. Desligar servidor/rede e conferir raiz, formulário com aviso offline e fallback. No Cache Storage, verificar os nove recursos e ausência de API/código. Não limpar o cache antes de testar uma migração real.
+5. Após preparar o cache online, fechar todas as abas da origem e reabrir. Desligar servidor/rede e conferir raiz, formulário com aviso offline e fallback. No Cache Storage, verificar os dez recursos atuais e ausência de API/código. Não limpar o cache antes de testar uma migração real.
 
-Os critérios de interface, desacoplamento e preservação da fundação foram verificados no ambiente registrado. Consulta cadastral real, apresentação de registros, aceite humano, acessibilidade integral e compatibilidade ampliada continuam pendentes. Não se declara RF-002/003 entregue por respostas simuladas nem se encerra a Issue automaticamente.
+Os critérios de interface, desacoplamento e preservação da fundação foram verificados no ambiente registrado. A apresentação da #13 está preparada e testada com registros sintéticos; consulta real e apresentação de registros oficiais, aceite humano, acessibilidade integral e compatibilidade ampliada continuam pendentes. Não se declara RF-002/003 entregue por respostas simuladas nem se encerra a Issue automaticamente.

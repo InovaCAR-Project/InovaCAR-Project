@@ -13,7 +13,7 @@ const CarFacilSearch = (() => {
     timeout: "O serviço demorou mais que o esperado. Tente novamente mais tarde.",
     "unexpected-response": "Não foi possível compreender a resposta do serviço. Tente novamente mais tarde.",
     "not-found": "O serviço não encontrou um cadastro para este código na base consultada. Confira o código; isso não comprova ausência de inscrição no SICAR.",
-    success: "Consulta concluída. A apresentação das informações do imóvel será integrada em uma próxima etapa.",
+    success: "Consulta concluída. As informações cadastrais estão disponíveis na área de resultados.",
   });
 
   function normalizeCarCode(value) {
@@ -99,9 +99,17 @@ const CarFacilSearch = (() => {
         else if (result?.kind === "not-found") state = "not-found";
         else if (result?.kind === "found" && result.record !== null &&
           typeof result.record === "object" && !Array.isArray(result.record)) {
-          // Conteúdo opaco para a futura #13; validar o contrato no adaptador da #19.
-          onResult(result.record);
-          state = "success";
+          // Falha do consumidor/da apresentação não é falha de comunicação.
+          try {
+            const accepted = onResult(result.record, { code: checked.code });
+            if (accepted && typeof accepted.then === "function") {
+              // O consumidor de apresentação é síncrono; não deixar rejeição sem tratamento.
+              Promise.resolve(accepted).catch(() => {});
+              state = "unexpected-response";
+            } else state = accepted === false ? "unexpected-response" : "success";
+          } catch {
+            state = "unexpected-response";
+          }
         } else state = "unexpected-response";
       } catch {
         if (active !== operation) return { ignored: true };
@@ -110,6 +118,7 @@ const CarFacilSearch = (() => {
         clearTimeout(operation.timer);
         if (active === operation) active = null;
       }
+      if (sequence !== operation.id) return { ignored: true };
       emit(state);
       return { state };
     }
@@ -123,26 +132,35 @@ const CarFacilSearch = (() => {
     const button = form.querySelector("button[type=submit]");
     const error = form.querySelector("#car-code-error");
     const status = form.querySelector("#search-status");
-    const controller = createController({ ...options, onState({ state, message }) {
-      const busy = state === "loading";
-      const invalid = state === "invalid";
-      form.dataset.state = state;
-      button.disabled = busy;
-      input.readOnly = busy;
-      button.textContent = busy ? "Consultando…" : "Consultar CAR";
-      if (busy) button.setAttribute("aria-busy", "true");
-      else button.removeAttribute("aria-busy");
-      input.setAttribute("aria-invalid", String(invalid));
-      error.hidden = !invalid;
-      error.textContent = invalid ? message : "";
-      // Erro é anunciado nesta região; o texto associado ao campo explica a correção.
-      status.textContent = message;
-      status.className = "search-status alert";
-      if (["unavailable", "offline"].includes(state)) status.classList.add("alert--warning");
-      if (["invalid", "communication-error", "timeout", "unexpected-response"].includes(state)) status.classList.add("alert--error");
-      if (state === "success") status.classList.add("alert--success");
-      if (invalid) input.focus();
-    } });
+    const controller = createController({
+      ...options,
+      onResult: (record, context) => {
+        const accepted = options.onResult?.(record, context);
+        if (accepted && typeof accepted.then === "function") return accepted;
+        return accepted === true;
+      },
+      onState({ state, message }) {
+        const busy = state === "loading";
+        const invalid = state === "invalid";
+        form.dataset.state = state;
+        button.disabled = busy;
+        input.readOnly = busy;
+        button.textContent = busy ? "Consultando…" : "Consultar CAR";
+        if (busy) button.setAttribute("aria-busy", "true");
+        else button.removeAttribute("aria-busy");
+        input.setAttribute("aria-invalid", String(invalid));
+        error.hidden = !invalid;
+        error.textContent = invalid ? message : "";
+        // Erro é anunciado nesta região; o texto associado ao campo explica a correção.
+        status.textContent = message;
+        status.className = "search-status alert";
+        if (["unavailable", "offline"].includes(state)) status.classList.add("alert--warning");
+        if (["invalid", "communication-error", "timeout", "unexpected-response"].includes(state)) status.classList.add("alert--error");
+        if (state === "success") status.classList.add("alert--success");
+        if (invalid) input.focus();
+        if (typeof options.onState === "function") options.onState({ state, message });
+      },
+    });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       void controller.submit(input.value);
