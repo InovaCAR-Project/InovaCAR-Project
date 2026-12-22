@@ -99,6 +99,9 @@
     checkApi();
   });
   updateConnectionStatus();
+  if (typeof CarFacilSearch !== "undefined") {
+    CarFacilSearch.bindForm(document.getElementById("car-search-form"));
+  }
   checkApi();
   prepareOfflineAccess();
 })();

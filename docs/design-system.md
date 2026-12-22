@@ -4,7 +4,7 @@ Refinamento da Issue #11 em 21/12/2026. Nome e ícone da muda continuam provisó
 
 ## Organização
 
-Página inicial: apresentação do projeto, capacidades atuais, condições de acesso e limites offline. A navegação leva somente a títulos existentes na própria página. O botão de verificação consulta a saúde do processo; conexão do navegador e serviço permanecem separados. O fallback oferece retorno à página inicial com os mesmos estilos.
+Página inicial: formulário de código em destaque, explicação do projeto, condições de acesso e limites offline. A Issue #12 acrescentou entrada e validação local, sem disponibilizar consulta cadastral real. A navegação leva somente a títulos existentes na própria página. O botão de verificação de serviço consulta a saúde do processo; conexão do navegador, saúde e consulta cadastral permanecem separados. O fallback oferece retorno à página inicial com os mesmos estilos.
 
 Todos os estilos estão em `frontend/assets/css/main.css`: tokens, base, marca/navegação, superfícies/mensagens, controles e composição. Classes de componente não dependem dos IDs do JavaScript; os IDs existentes foram preservados. Não há framework, pré-processador, fonte remota, CDN ou nova biblioteca.
 
@@ -58,7 +58,7 @@ Composição em uma coluna; a partir de 42rem, dois cards de status lado a lado;
 | Vazio | `.empty-state` | Título, explicação e próximo passo verdadeiro. |
 | Disponibilidade | `.status-text` com `data-state` | `available`, `unavailable`, `checking`; texto português e regiões role status/live polite/atomic true. |
 
-Campos, alertas genéricos de erro/sucesso, carregamento genérico e estado vazio são **padrões CSS preparados e exemplos documentais**. Não há formulário cadastral ou galeria pública. O carregamento real atual é somente o da saúde. Usar exemplos ao implementar uma funcionalidade autorizada.
+Campo, ajuda, erro e alertas agora são reutilizados no formulário da Issue #12. O fluxo normal confere o formato e informa indisponibilidade, sem cadastro real. Carregamento demorado e estados encontrado/não encontrado foram exercitados somente com serviços isolados de teste; estado vazio e demais exemplos genéricos abaixo continuam documentais. Não há galeria pública. Detalhes e evidências estão em [cadastral-search.md](cadastral-search.md).
 
 ```html
 <!-- Exemplo documental, sem envio de dados ou funcionalidade cadastral. -->
@@ -87,7 +87,7 @@ Campos, alertas genéricos de erro/sucesso, carregamento genérico e estado vazi
 
 Preservar salto para conteúdo, landmarks, títulos, foco e controles nativos. Alvos de navegação podem receber foco com `tabindex="-1"` sem entrar na ordem de Tab. Não remover outline, reduzir fonte para caber, usar apenas ícones em erros ou inventar resultados em regiões ao vivo. CSS respeita movimento reduzido e trata controles desabilitados em cores forçadas; não substitui teste humano.
 
-Cache atualizado para **`car-facil-shell-v0.1.0-ui.1`**: revisão visual da aplicação 0.1.0, sem mudar a versão/contrato da API. Mantidos os mesmos oito recursos, ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos. Backend permanece 0.1.0. Não há dados de imóveis armazenados ou novas análises sem servidor.
+Cache atual: **`car-facil-shell-v0.1.0-ui.2`**, com nove recursos: os oito da #11 e o script `cadastral-search.js` da #12. Ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos foram preservados. Backend permanece 0.1.0; não há códigos/resultados de imóveis armazenados ou novas análises sem servidor.
 
 ## Roteiro manual restante
 
@@ -95,11 +95,11 @@ Na raiz, iniciar `.\.venv\Scripts\python.exe -m backend.run`; abrir `http://loca
 
 1. Conferir início e `/offline.html` em telas estreitas, tablet e desktop; repetir com zoom real de 200%/400% e fonte personalizada. Verificar leitura, corte e rolagem horizontal.
 2. Usar Tab/Shift+Tab/Enter/Espaço no salto para conteúdo, links e botão de saúde; conferir foco, ativação e ausência de bloqueio. Validar anúncios com leitor de tela disponível, sem instalar automaticamente.
-3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache novo com oito recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
+3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache atual com nove recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
 4. Desligar servidor e rede; reabrir raiz e caminho não salvo. Conferir interface/fallback e indisponibilidade do serviço; reiniciar e verificar recuperação. Desativar JavaScript e conferir aviso e leitura.
 5. Revisar dispositivos físicos, alto contraste, preferências do sistema, instalação da PWA e navegadores adicionais. Essas verificações e avaliação com produtores não são substituídas por emulação.
 
-## Registro de validação
+## Registro histórico de validação da Issue #11
 
 Execução em 21/12/2026, Windows, Chrome headless **159.0.8154.110**, servidor Flask iniciado pelo `.venv` e roteiro temporário em Node **24.18.0**, usando CDP/WebSocket nativo. Nenhum pacote foi instalado. Capturas de desktop, celular, fallback e exemplos foram geradas em pasta temporária fora do repositório; os exemplos foram inseridos somente na memória do navegador de teste, sem nova rota ou arquivo público.
 
@@ -121,3 +121,5 @@ Execução em 21/12/2026, Windows, Chrome headless **159.0.8154.110**, servidor 
 O primeiro ensaio de ampliação revelou overflow real, corrigido com quebras de texto e mínimos flexíveis. Houve ajustes no roteiro CDP para disparar o clique, aguardar navegação e desligar efetivamente o servidor: emulação de rede apenas na página não garante bloquear o fetch do worker. O resultado acima corresponde à execução final, sem tratar tentativas interrompidas como aprovação.
 
 Os critérios documentais, visuais e de preservação da fundação foram atendidos no ambiente registrado. Não se declara conformidade integral eMAG/WCAG 2.2 AA, validação com produtores, instalação da PWA ou compatibilidade universal. Revisão humana de aparência/usabilidade, leitor de tela, zoom real 200%/400%, dispositivos físicos, cores forçadas e outros navegadores permanecem pendentes. A Issue não foi encerrada e seu aceite cabe à equipe.
+
+Na #12 foram preservados os tokens e contrastes da #11. O formulário acrescenta `.search-form`, `.search-status`, `.code-example`, `.search-help` e usa atributos nativos required/readonly/disabled, aria-invalid, descrições associadas e estado ao vivo. A apresentação principal usa mais espaço para o formulário em desktop e uma coluna em celular. O registro de 22/12, com 45 testes JavaScript, resultados Python e validação de botão/Enter, campos e offline, está no documento da consulta; não altera retroativamente os resultados históricos acima.

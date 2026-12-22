@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/assets/css/main.css">
+  <script src="/assets/js/cadastral-search.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
 </head>
 <body>
@@ -25,7 +26,8 @@
       </div>
       <nav class="site-nav" aria-label="Nesta página">
         <ul>
-          <li><a href="#intro-title">Sobre o projeto</a></li>
+          <li><a href="#intro-title">Consultar CAR</a></li>
+          <li><a href="#about-title">Sobre o projeto</a></li>
           <li><a href="#status-title">Condições de acesso</a></li>
           <li><a href="#offline-title">Sem internet</a></li>
         </ul>
@@ -36,20 +38,33 @@
   <main id="main-content" class="container" tabindex="-1">
     <section class="intro" aria-labelledby="intro-title">
       <div class="intro-copy">
-      <p class="eyebrow">Informação mais próxima de quem vive no campo</p>
-      <h1 id="intro-title" tabindex="-1">Um apoio para entender o seu CAR</h1>
-      <p>Estamos desenvolvendo uma ferramenta para ajudar pequenos produtores rurais a entender as informações do Cadastro Ambiental Rural (CAR) e encontrar orientação para os próximos passos.</p>
-      <p class="notice"><strong>Esta é uma versão inicial.</strong> Consultas de cadastros, mapas e análises ainda não estão disponíveis.</p>
-      <a class="button" href="#status-title">Ver condições de acesso</a>
+      <p class="eyebrow">Cadastro Ambiental Rural</p>
+      <h1 id="intro-title" tabindex="-1">Consulte pelo código CAR</h1>
+      <p>Informe o número de registro que consta no seu Recibo de Inscrição.</p>
+      <p class="notice"><strong>Consulta de imóveis em preparação.</strong> Você já pode conferir o formato do código. A busca de cadastros ainda não está disponível.</p>
       </div>
-      <aside class="intro-note" aria-labelledby="available-title">
-        <h2 id="available-title">O que você encontra agora</h2>
-        <ul>
-          <li>Informações sobre este projeto.</li>
-          <li>Verificação do serviço da aplicação.</li>
-          <li>Preparação da interface básica para acesso sem internet, quando o navegador permitir.</li>
-        </ul>
-      </aside>
+      <form id="car-search-form" class="search-form card" aria-label="Consulta por código CAR" aria-describedby="search-limit" autocomplete="off">
+        <div class="field">
+          <label class="field-label" for="car-code">Código CAR</label>
+          <p id="car-code-help" class="field-help">Digite ou cole o número de registro completo, com a sigla da UF e os hífens. Os pontos entre grupos também são aceitos.</p>
+          <input id="car-code" class="field-input" type="text" inputmode="text" maxlength="128" autocomplete="off" autocapitalize="characters" spellcheck="false" required disabled aria-invalid="false" aria-describedby="car-code-help car-code-example car-code-error">
+          <p id="car-code-example" class="field-help"><strong>Exemplo ilustrativo de formato:</strong> <span class="code-example">UF-0000000-XXXX.XXXX.XXXX.XXXX.XXXX.XXXX.XXXX.XXXX</span><br>UF representa a sigla do estado; o exemplo não identifica um imóvel.</p>
+          <p id="car-code-error" class="field-error" hidden></p>
+        </div>
+        <button type="submit" disabled>Consultar CAR</button>
+        <p id="search-limit" class="field-help">Conferir o formato não comprova que o cadastro existe. Nenhum código é salvo por esta interface.</p>
+        <p id="search-status" class="search-status alert" role="status" aria-live="polite" aria-atomic="true">A consulta cadastral ainda está em preparação.</p>
+        <noscript><p class="notice">Ative o JavaScript para conferir o formato. Nenhuma consulta de imóvel está disponível nesta versão.</p></noscript>
+        <details class="search-help">
+          <summary>Onde encontro o código CAR?</summary>
+          <p>Procure o “Número de Registro no CAR” no Recibo de Inscrição do Imóvel Rural no CAR. O protocolo de preenchimento é outro documento; não substitua o número de registro pelo protocolo.</p>
+        </details>
+      </form>
+    </section>
+
+    <section class="project-info" aria-labelledby="about-title">
+      <h2 id="about-title" tabindex="-1">Sobre o projeto</h2>
+      <p>O CAR Fácil está sendo desenvolvido para ajudar pequenos produtores rurais a entender as informações do CAR e organizar os próximos passos. Mapas, análises e apresentação de dados do imóvel serão desenvolvidos em outras etapas.</p>
     </section>
 
     <section class="status-section" aria-labelledby="status-title">
