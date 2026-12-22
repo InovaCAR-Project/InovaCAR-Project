@@ -18,6 +18,7 @@
     if (checkingApi) return;
     checkingApi = true;
     checkButton.disabled = true;
+    checkButton.setAttribute("aria-busy", "true");
     apiStatus.textContent = "Verificando o acesso ao serviço…";
     apiStatus.dataset.state = "checking";
     const controller = new AbortController();
@@ -50,6 +51,7 @@
     } finally {
       window.clearTimeout(timeout);
       checkButton.disabled = false;
+      checkButton.removeAttribute("aria-busy");
       checkingApi = false;
     }
   }
