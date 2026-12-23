@@ -9,9 +9,12 @@
   <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
   <link rel="stylesheet" href="/assets/css/main.css">
+  <script src="/assets/vendor/leaflet/leaflet.js" integrity="sha256-hdRVtFIkFfa63EKg59F8kZ0QA0fWuJWL0Nxzj97NbVA=" defer></script>
   <script src="/assets/js/cadastral-search.js" defer></script>
   <script src="/assets/js/cadastral-result.js" defer></script>
+  <script src="/assets/js/cadastral-map.js" defer></script>
   <script src="/assets/js/app.js" defer></script>
 </head>
 <body>
@@ -72,9 +75,30 @@
       <p class="alert alert--warning">Cadastro ativo não comprova regularidade ambiental ou fundiária, titularidade, ausência de conflitos ou validação oficial do imóvel. A área declarada não é uma medição geométrica feita pelo CAR Fácil. As interpretações exigem revisão especializada.</p>
     </section>
 
+    <section id="cadastral-map" class="cadastral-map" aria-labelledby="map-title" hidden>
+      <div class="section-heading">
+        <h2 id="map-title" tabindex="-1">Limite territorial informado</h2>
+        <p>Visualização do limite fornecido pela fonte, sem alteração ou validação cadastral.</p>
+      </div>
+      <p data-map-status class="alert" role="status" aria-live="polite" aria-atomic="true">Nenhum imóvel consultado.</p>
+      <div data-map-display hidden>
+        <p id="map-help" class="field-help">Use os botões para ampliar e reduzir. No mapa, use as setas do teclado para navegar e + ou − para zoom. Em telas sensíveis ao toque, use dois dedos; um dedo mantém a rolagem da página.</p>
+        <div class="map-controls" role="group" aria-label="Controles do mapa">
+          <button type="button" class="button--secondary" data-map-zoom-in disabled>Ampliar</button>
+          <button type="button" class="button--secondary" data-map-zoom-out disabled>Reduzir</button>
+          <button type="button" class="button--secondary" data-map-refit disabled>Enquadrar imóvel</button>
+        </div>
+        <div data-map-viewport class="map-viewport" role="region" aria-label="Mapa do limite territorial informado" aria-describedby="map-help map-legend map-base" tabindex="0"></div>
+        <p id="map-legend" class="map-legend"><span class="map-legend-swatch" aria-hidden="true"></span>Contorno e preenchimento: limite territorial informado pela fonte.</p>
+        <p id="map-base" class="field-help">Sem mapa-base nesta etapa. O fundo neutro não representa ruas, vegetação, relevo ou imagens reais. A escala é apenas uma referência visual aproximada, não uma medição cadastral.</p>
+        <p data-map-origin class="map-origin"></p>
+      </div>
+      <p class="alert alert--warning">A representação não comprova regularidade ambiental, titularidade, certificação fundiária, ausência de conflitos, invasão ou validação oficial dos limites. Não há análise de sobreposições nesta etapa.</p>
+    </section>
+
     <section class="project-info" aria-labelledby="about-title">
       <h2 id="about-title" tabindex="-1">Sobre o projeto</h2>
-      <p>O CAR Fácil está sendo desenvolvido para ajudar pequenos produtores rurais a entender as informações do CAR e organizar os próximos passos. A apresentação cadastral está preparada, mas depende do futuro serviço de consulta. Mapas e análises serão desenvolvidos em outras etapas.</p>
+      <p>O CAR Fácil está sendo desenvolvido para ajudar pequenos produtores rurais a entender as informações do CAR e organizar os próximos passos. A apresentação cadastral e o componente de mapa dependem dos futuros serviços de consulta. Análises serão desenvolvidas em outras etapas.</p>
     </section>
 
     <section class="status-section" aria-labelledby="status-title">

@@ -37,6 +37,7 @@ node_modules/
 /backups/postgresql/
 
 # Dados geoespaciais: apenas diretórios de dados brutos, privados e temporários
+/InovaCAR-Dados/
 /data/geospatial/raw/
 /data/geospatial/private/
 /data/geospatial/tmp/

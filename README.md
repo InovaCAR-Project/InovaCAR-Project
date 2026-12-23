@@ -4,7 +4,7 @@
 
 Aplicação acessível de consulta, visualização territorial, orientação e apoio à retificação do Cadastro Ambiental Rural (CAR), voltada a pequenos produtores rurais com pouca familiaridade tecnológica e conectividade limitada.
 
-A estrutura inicial contém uma aplicação Flask com Application Factory, entrada e validação local do código CAR, uma área de apresentação cadastral preparada para integração, um endpoint de saúde, a base de uma PWA e testes automatizados. A apresentação foi verificada com registros sintéticos em testes isolados; o serviço padrão continua indisponível, sem resultados fictícios. A consulta cadastral real e as análises ainda não estão implementadas. As fontes de dados e o licenciamento permanecem pendentes de decisão da equipe.
+A estrutura inicial contém uma aplicação Flask com Application Factory, entrada e validação local do código CAR, apresentação cadastral e componente de mapa Leaflet preparados para integração, um endpoint de saúde, a base de uma PWA e testes automatizados. Cadastro e mapa foram verificados com registros sintéticos em testes isolados; os serviços de consulta continuam indisponíveis, sem resultados fictícios no fluxo normal. A consulta cadastral/geométrica real e as análises ainda não estão implementadas. As fontes de dados e o licenciamento do projeto permanecem pendentes de decisão da equipe.
 
 Na validação da Issue #32, em 14/12/2026, o `.venv` preparado manualmente foi identificado com Python 3.12.0 e Flask 3.1.3. Os 62 testes automatizados passaram, sem falhas ou testes ignorados. A inicialização do Flask, a API e os recursos públicos foram verificados por HTTP real; o funcionamento online/offline também foi exercitado no Chrome headless 158 no Windows. A instalação da PWA pelo usuário e a validação em outros navegadores permanecem pendentes. Consulte o [relatório de validação](docs/validation-issue32.md) para evidências, limites e verificações manuais.
 
@@ -40,6 +40,8 @@ As fontes de dados, a área de abrangência inicial e os critérios das análise
 - [Identidade visual e componentes](docs/design-system.md): tokens CSS, padrões reutilizáveis, exemplos documentais, validação da Issue #11 e roteiro manual.
 - [Interface de consulta cadastral](docs/cadastral-search.md): formulário da Issue #12, regras/fontes, estados testáveis, integração futura e evidências.
 - [Apresentação cadastral](docs/cadastral-result.md): área de resultados da Issue #13, modelo interno proposto, formatação, origem, limites e evidências com dados sintéticos.
+- [Visualização territorial](docs/cadastral-map.md): componente da Issue #14, formatos e limites, controles, integração futura e evidências isoladas online/offline.
+- [Distribuição local do Leaflet](frontend/assets/vendor/leaflet/README.md): versão 1.9.4, procedência, licença original e distinção entre hashes oficiais e locais.
 
 A lista de funcionalidades acima descreve o planejamento geral; as prioridades e pendências estão detalhadas nesses documentos. Checklist e cálculo quantitativo são complementares conforme as Issues consultadas. A consolidação da Issue #2 não representa implementação nem aprovação automática das propostas: a abrangência inicial, as fontes e outras decisões obrigatórias continuam pendentes de revisão da equipe.
 
@@ -47,7 +49,7 @@ Na Issue #5, a investigação de 17/12/2026 foi complementada em 21/12 pela insp
 
 ## Tecnologias atuais e planejadas
 
-Na Issue #12, em 22/12/2026, a consulta por código passou a ser a ação principal da interface. O formulário confere formato e normaliza a entrada, mas informa que o serviço cadastral ainda está indisponível, sem chamar endpoint inexistente. A #13 acrescenta cinco grupos de informações, origem e datas distintas, validação do resultado e limpeza em novas consultas, edição, erro ou cancelamento. Encontrado/não encontrado e apresentação foram exercitados somente com serviços e registros sintéticos isolados. A saúde continua independente. O cache atual `car-facil-shell-v0.1.0-ui.3` inclui dez recursos locais; não armazena códigos ou resultados cadastrais. A consulta real depende da #19, inclusive do acordo sobre o contrato HTTP.
+Na Issue #12, em 22/12/2026, a consulta por código passou a ser a ação principal da interface. O formulário confere formato e normaliza a entrada, mas informa que o serviço cadastral ainda está indisponível, sem chamar endpoint inexistente. A #13 acrescentou cinco grupos de informações, origem e datas distintas, validação do resultado e limpeza em novas consultas, edição, erro ou cancelamento. A #14 incorpora Leaflet 1.9.4 local, sem tiles ou provedor externo, para Polygon/MultiPolygon fornecidos ao componente interno. Encontrado/não encontrado, cadastro e mapa foram exercitados somente com serviços/registros sintéticos isolados. A saúde continua independente. O cache atual `car-facil-shell-v0.1.0-ui.4` inclui 18 recursos locais; não armazena códigos, cadastros ou geometrias. A consulta real depende das #19/#20 e do acordo sobre os contratos HTTP.
 
 | Camada ou finalidade | Tecnologias |
 | --- | --- |
@@ -60,7 +62,7 @@ Na Issue #12, em 22/12/2026, a consulta por código passou a ser a ação princi
 | Processamento geoespacial complementar | Shapely e GeoPandas |
 | Versionamento e colaboração | Git e GitHub |
 
-Nesta fundação são utilizados HTML, CSS, JavaScript, Python, Flask, REST/JSON, manifesto web e Service Worker. PostgreSQL/PostGIS têm um esquema inicial, migração manual e conexão sob demanda no Flask. O GeoJSON da #25 fornece a base demonstrativa sintética. Leaflet, Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados.
+Nesta fundação são utilizados HTML, CSS, JavaScript, Leaflet 1.9.4 local, Python, Flask, REST/JSON, manifesto web e Service Worker. PostgreSQL/PostGIS têm um esquema inicial, migração manual e conexão sob demanda no Flask. O GeoJSON da #25 fornece a base demonstrativa sintética, usada apenas em testes isolados do mapa. Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados. O mapa não utiliza nem exige banco para executar.
 
 As dependências de execução estão fixadas em `backend/requirements.txt`, incluindo o Psycopg para conexões PostgreSQL. pytest 9.0.3 é uma dependência de desenvolvimento em `backend/requirements-dev.txt`.
 
@@ -167,11 +169,25 @@ frontend/
     js/app.js
     js/cadastral-search.js
     js/cadastral-result.js
+    js/cadastral-map.js
     icons/
       icon.svg
       icon-192.png
       icon-512.png
-    vendor/.gitkeep
+    vendor/
+      .gitkeep
+      leaflet/
+        README.md
+        LICENSE
+        SHA256SUMS
+        leaflet.js
+        leaflet.css
+        images/
+          layers.png
+          layers-2x.png
+          marker-icon.png
+          marker-icon-2x.png
+          marker-shadow.png
 database/
   init/001_enable_postgis.sql
   migrations/001_create_imoveis.sql
@@ -189,6 +205,8 @@ tests/
   frontend/
     cadastral-search.test.cjs
     cadastral-result.test.cjs
+    cadastral-map.test.cjs
+    leaflet-vendor.test.cjs
 docs/
   acceptance-criteria.md
   architecture.md
@@ -305,11 +323,19 @@ node --test --test-isolation=none tests/frontend/cadastral-search.test.cjs tests
 
 No Chrome headless 159.0.8154.113, foram verificados o fluxo padrão sem resultado, a apresentação sintética isolada, rejeição de incompatibilidades, limpeza, foco, segurança de texto, ausência de persistência e cache/offline. Larguras de 320 a 1440 px e ampliação da fonte raiz a 200% não apresentaram overflow. Isso não comprova integração cadastral nem conformidade integral de acessibilidade; roteiro, evidências e pendências estão em [cadastral-result.md](docs/cadastral-result.md).
 
+Na #14, em 23/12/2026, foram executados **185 testes JavaScript aprovados, zero falhas/ignorados**, incluindo os 117 anteriores; Python manteve **62 aprovados e dois módulos ignorados** por ausência de Psycopg (banco e importador). Comando JavaScript completo:
+
+```powershell
+node --test --test-isolation=none tests/frontend/cadastral-search.test.cjs tests/frontend/cadastral-result.test.cjs tests/frontend/cadastral-map.test.cjs tests/frontend/leaflet-vendor.test.cjs
+```
+
+O Chrome headless 159.0.8154.113 verificou os três polígonos da #25 individualmente, MultiPolygon/furo sintético adicional, zoom, teclado, arraste, reenquadramento, resize e ausência de requisições externas. Biblioteca e desenho de geometria reinjetada em memória funcionaram com rede/servidor desligados; isso não implementa imóveis salvos offline. Detalhes, evidências e roteiro manual estão em [cadastral-map.md](docs/cadastral-map.md).
+
 ### Verificação manual da PWA e da interface
 
 1. Inicie o servidor e abra a página em `http://localhost:5000/`, mantendo essa mesma origem durante todo o roteiro: `localhost` e `127.0.0.1` têm registros e caches distintos.
 2. Confira a resposta real da API, o aviso de desenvolvimento e a navegação por teclado.
-3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto, o Service Worker ativo e os dez recursos do cache `car-facil-shell-v0.1.0-ui.3` nas ferramentas do navegador, incluindo os scripts do formulário e da apresentação.
+3. Aguarde a mensagem de ativação do suporte offline e verifique o manifesto, o Service Worker ativo e os 18 recursos do cache `car-facil-shell-v0.1.0-ui.4`, incluindo os módulos cadastrais, Leaflet local e seus PNGs. Nenhum cadastro/GeoJSON é salvo.
 4. Recarregue a página após a ativação. Pare o servidor com `Ctrl+C`, ative o modo offline nas ferramentas do navegador e reabra a raiz; a interface deve aparecer, e a API deve indicar falha de acesso.
 5. Sem conexão, navegue para `/verificacao-offline`, um caminho não armazenado, para verificar a página offline e o link de retorno à raiz. Desative o modo offline, reinicie o servidor e use o botão de verificação para consultar o serviço novamente.
 6. Para as verificações ainda pendentes de instalação, leitores de tela e navegadores adicionais, siga o roteiro detalhado em [docs/validation-issue32.md](docs/validation-issue32.md).

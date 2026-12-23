@@ -1,12 +1,12 @@
 # Identidade visual e componentes — CAR Fácil
 
-Refinamento da Issue #11 em 21/12/2026. Nome e ícone da muda continuam provisórios. A interface deve ser simples, legível e acolhedora, sem aparência de sistema oficial. Consulta, mapas e dados de imóveis continuam indisponíveis nesta fundação.
+Refinamento da Issue #11 em 21/12/2026, complementado pelas #12/#13/#14. Nome e ícone da muda continuam provisórios. A interface deve ser simples, legível e acolhedora, sem aparência de sistema oficial. Os componentes de cadastro e mapa estão preparados, mas a consulta e obtenção de geometrias reais continuam indisponíveis.
 
 ## Organização
 
 Página inicial: formulário de código em destaque, área de resultados inicialmente oculta, explicação do projeto, condições de acesso e limites offline. A Issue #12 acrescentou entrada e validação local; a #13 preparou a apresentação, sem disponibilizar consulta cadastral real. A navegação leva somente a títulos existentes na própria página. O botão de verificação de serviço consulta a saúde do processo; conexão do navegador, saúde e consulta cadastral permanecem separados. O fallback oferece retorno à página inicial com os mesmos estilos.
 
-Todos os estilos estão em `frontend/assets/css/main.css`: tokens, base, marca/navegação, superfícies/mensagens, controles e composição. Classes de componente não dependem dos IDs do JavaScript; os IDs existentes foram preservados. Não há framework, pré-processador, fonte remota, CDN ou nova biblioteca.
+Estilos do produto estão em `frontend/assets/css/main.css`: tokens, base, marca/navegação, superfícies/mensagens, controles e composição. Classes de componente não dependem dos IDs do JavaScript; os IDs existentes foram preservados. O CSS original do Leaflet 1.9.4 é local e carregado antes do CSS do produto. Não há framework, pré-processador, fonte remota ou CDN em execução.
 
 O ícone original foi mantido, inclusive seu verde histórico `#215C3B`. Tokens, cor do navegador e manifesto usam a paleta abaixo. Não foram incorporadas marcas governamentais ou imagens externas.
 
@@ -87,7 +87,7 @@ Campo, ajuda, erro e alertas agora são reutilizados no formulário da Issue #12
 
 Preservar salto para conteúdo, landmarks, títulos, foco e controles nativos. Alvos de navegação podem receber foco com `tabindex="-1"` sem entrar na ordem de Tab. Não remover outline, reduzir fonte para caber, usar apenas ícones em erros ou inventar resultados em regiões ao vivo. CSS respeita movimento reduzido e trata controles desabilitados em cores forçadas; não substitui teste humano.
 
-Cache atual: **`car-facil-shell-v0.1.0-ui.3`**, com dez recursos: os oito da #11 e os scripts `cadastral-search.js` da #12 e `cadastral-result.js` da #13. Ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos foram preservados. Backend permanece 0.1.0; não há códigos/resultados de imóveis armazenados ou novas análises sem servidor.
+Cache atual: **`car-facil-shell-v0.1.0-ui.4`**, com 18 recursos: dez da #13, módulo de mapa e sete recursos locais do Leaflet. Ciclo sem skipWaiting, escopo, estratégias, exclusão da API e remoção somente dos caches próprios antigos foram preservados. Backend permanece 0.1.0; não há códigos/resultados/geometrias de imóveis armazenados ou novas análises sem servidor.
 
 ## Roteiro manual restante
 
@@ -95,7 +95,7 @@ Na raiz, iniciar `.\.venv\Scripts\python.exe -m backend.run`; abrir `http://loca
 
 1. Conferir início e `/offline.html` em telas estreitas, tablet e desktop; repetir com zoom real de 200%/400% e fonte personalizada. Verificar leitura, corte e rolagem horizontal.
 2. Usar Tab/Shift+Tab/Enter/Espaço no salto para conteúdo, links e botão de saúde; conferir foco, ativação e ausência de bloqueio. Validar anúncios com leitor de tela disponível, sem instalar automaticamente.
-3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache atual com dez recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
+3. Após preparação online, fechar todas as abas da origem e reabrir. Em DevTools → Application, conferir cache atual com 18 recursos e API ausente. Não limpar dados para testar migração, pois isso elimina o estado anterior.
 4. Desligar servidor e rede; reabrir raiz e caminho não salvo. Conferir interface/fallback e indisponibilidade do serviço; reiniciar e verificar recuperação. Desativar JavaScript e conferir aviso e leitura.
 5. Revisar dispositivos físicos, alto contraste, preferências do sistema, instalação da PWA e navegadores adicionais. Essas verificações e avaliação com produtores não são substituídas por emulação.
 
@@ -131,3 +131,11 @@ Em 22/12/2026, foram reutilizados tokens, `.card`, `.alert`, `.alert--warning` e
 O h2 de resultados recebe foco após renderização válida; ao limpar, o foco volta ao campo se estava na seção. O formulário preserva a região de estado live polite. A origem não é convertida em link recebido. Datas cadastrais e da base ficam separadas. O aviso estático impede associar cadastro ativo a regularidade ou titularidade.
 
 Chrome headless 159.0.8154.113: apresentação sintética isolada em 320/360/390/768/1024/1440 px, sem overflow; capturas 390/1440 revisadas. Fonte raiz a 200% em 320 px e foco programático no título/retorno ao campo foram verificados. Tokens de cor não mudaram, preservando os contrastes calculados da #11. Leitor de tela, zoom real, dispositivos físicos, preferências de alto contraste e revisão especializada ainda exigem avaliação humana. O [documento da apresentação](cadastral-result.md) contém evidências, roteiro isolado e limites; não se declara acessibilidade integral ou integração com API real.
+
+## Visualização territorial — Issue #14
+
+Em 23/12/2026, a seção de mapa foi posicionada após os resultados, inicialmente oculta. `.cadastral-map`, `.map-controls`, `.map-viewport`, `.map-legend`, `.map-legend-swatch` e `.map-origin` reutilizam paleta, tipografia, espaçamento, contornos e botões nativos. Sem redesenhar a marca ou editar a distribuição Leaflet. Estilos do produto limitam-se ao contêiner/escala e à composição externa do mapa.
+
+Fundo neutro `soft`, contorno vetorial `primary` de 3px e preenchimento `secondary` com opacidade 0,18. Legenda textual explica o limite; não depende de cores nem indica sobreposição. Sem mapa-base, com aviso explícito. Botões Ampliar/Reduzir/Enquadrar têm texto português, foco e mínimo de 3rem; contêiner focusable com instruções para teclado, região de estado live polite e metadados fora do mapa. Animações desabilitadas. Tokens de contraste da #11 preservados; isso não atesta acessibilidade integral do desenho cartográfico.
+
+Chrome headless 159.0.8154.113: três polígonos sintéticos individuais e MultiPolygon/furo, clique/teclado/arraste, Tab para sair, roda sem zoom e reenquadramento após resize. Larguras 320 a 1440 px e fonte raiz a 200% sem overflow. Arraste com um dedo é desabilitado quando Leaflet identifica ambiente móvel; essa política de handlers foi testada, mas gestos reais exigem dispositivo físico. Revisão de leitor de tela, zoom real, cores forçadas e compreensão por produtores permanece pendente. [cadastral-map.md](cadastral-map.md) registra roteiro e limites.

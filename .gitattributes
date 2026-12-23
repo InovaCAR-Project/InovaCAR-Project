@@ -1,0 +1,5 @@
+# Preservar bytes da distribuição e SRI, inclusive em checkouts Windows.
+frontend/assets/vendor/leaflet/leaflet.js -text
+frontend/assets/vendor/leaflet/leaflet.css -text
+frontend/assets/vendor/leaflet/LICENSE -text
+frontend/assets/vendor/leaflet/images/*.png -text

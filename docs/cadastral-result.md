@@ -2,6 +2,8 @@
 
 Implementação e verificação em **22/12/2026**. A página inicial possui área de resultados, formatação e composição com o controlador da #12. **O serviço cadastral padrão continua indisponível**, sem fetch cadastral, endpoints novos ou registros fictícios no fluxo normal. A apresentação foi exercitada com dados sintéticos em testes isolados; isso não comprova integração com a futura API da #19 nem com o SICAR.
 
+Complemento da #14 em **23/12/2026**: a seção de [mapa](cadastral-map.md) fica após o cadastro e recebe geometria por interface própria. O retorno formatado de `CarFacilResult` não contém geometria e continua válido sem ela. `app.js` seleciona o identificador e informa indisponibilidade da #20; falha do mapa não invalida os cards. O cache atual é ui.4 com 18 recursos. A execução conjunta atual teve 185 testes JavaScript aprovados e 62 Python aprovados, com dois módulos ignorados por Psycopg ausente (banco/importador). O registro original da #13 abaixo permanece histórico.
+
 ## Estrutura e responsabilidades
 
 `frontend/index.html` contém a seção `#cadastral-result`, inicialmente `hidden` e sem valores. O módulo local `frontend/assets/js/cadastral-result.js` expõe o namespace lexical `CarFacilResult`:
@@ -135,7 +137,7 @@ A automação usou CDP/WebSocket nativo do Node e Chrome já instalado, com perf
 
 3. Fechar DevTools; com leitor de tela disponível, conferir foco no título, leitura dos pares, distinção situação/condição, datas e avisos. Usar Shift+Tab/Tab para voltar ao formulário, editar o campo e conferir remoção dos dados; repetir o trecho e submeter consulta para conferir limpeza e indisponibilidade. Recarregar deve deixar campo vazio e seção oculta. Anúncio de sucesso real pelo formulário aguarda #19; o trecho acima apenas apresenta dados.
 4. Repetir apresentação em dispositivo físico, outros navegadores, zoom real 200%/400%, texto personalizado e cores forçadas. Avaliar compreensão com produtores e revisar a linguagem/domínios com especialista ambiental. Não confundir a verificação programática de foco/live com validação por leitor de tela.
-5. Com conexão, aguardar worker ativo; fechar todas as abas da origem e reabrir para atualizações. Application → Cache Storage deve mostrar ui.3 com dez recursos e nenhuma API. Não limpar dados antes de avaliar migração. Depois de usar a apresentação sintética, parar Flask com Ctrl+C, ativar offline e reabrir `/` e `/verificacao-offline`: interface/fallback disponíveis, sem código ou resultado cadastral salvo. Reiniciar servidor/desativar offline e conferir saúde.
+5. Com conexão, aguardar worker ativo; fechar todas as abas da origem e reabrir para atualizações. Application → Cache Storage deve mostrar o cache atual ui.4 com 18 recursos e nenhuma API. Não limpar dados antes de avaliar migração. Depois de usar a apresentação sintética, parar Flask com Ctrl+C, ativar offline e reabrir `/` e `/verificacao-offline`: interface/fallback disponíveis, sem código ou resultado cadastral salvo. Reiniciar servidor/desativar offline e conferir saúde.
 6. Instalação/desinstalação da PWA pela interface do sistema, migração com abas antigas abertas, Linux/macOS e testes reais de API permanecem pendentes. Testes de banco ignorados exigem preparação manual pelo responsável em etapa própria; não são requisito de execução da apresentação.
 
 ## Aceite e dependências
