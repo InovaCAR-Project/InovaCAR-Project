@@ -20,9 +20,10 @@ A versão 0.1.0 mantém frontend e backend separados no repositório e utiliza u
 | `frontend/index.html` e `offline.html` | Formulário de código, área de resultados inicialmente oculta, conteúdo informativo e fallback, sem serviço cadastral |
 | `frontend/assets/js/cadastral-search.js` | Validação, controlador testável e vínculo do formulário; adaptador padrão sem requisição cadastral |
 | `frontend/assets/js/cadastral-result.js` | Modelo de apresentação proposto, formatação, validação e renderização/limpeza de resultados; sem acesso a dados ou persistência |
+| `frontend/assets/js/cadastral-map.js` | Validação mínima, apresentação vetorial e ciclo/tickets geométricos, sem aquisição ou persistência |
 | `frontend/assets/js/app.js` | Composição dos módulos da interface, indicadores independentes de saúde/conexão e registro do worker |
 | `frontend/assets/css` e `js` | Apresentação e comportamento separados do HTML |
-| `frontend/assets/vendor` | Reserva para bibliotecas locais futuras; sem downloads nesta etapa |
+| `frontend/assets/vendor/leaflet` | Distribuição local oficial do Leaflet 1.9.4, licença e rastreabilidade; sem CDN em execução |
 | `frontend/manifest.webmanifest` e `service-worker.js` | Identificação da PWA e cache exclusivo dos recursos essenciais da interface |
 | `database/init` | Script manual para habilitar PostGIS, sem execução automática |
 | `database/migrations` | Migração inicial versionada para cadastros, geometrias e proveniência |
@@ -60,7 +61,7 @@ Os arquivos colocados futuramente em `frontend/assets` serão públicos e nunca 
 
 O worker está em `/service-worker.js`, com escopo `/`, e exige HTTPS ou uma origem local reconhecida como segura pelo navegador. O arquivo do worker usa `Cache-Control: no-cache`; o registro usa `updateViaCache: "none"`.
 
-Na instalação, o cache `car-facil-shell-v0.1.0-ui.3` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. São dez recursos, incluindo os scripts de consulta da #12 e de apresentação da #13; valores digitados e resultados cadastrais não são armazenados. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
+Na instalação, o cache `car-facil-shell-v0.1.0-ui.4` recebe apenas a raiz, página offline, CSS, JavaScript, manifesto e ícones listados explicitamente. São 18 recursos: dez da #13, módulo do mapa, JS/CSS Leaflet e cinco PNGs locais; valores digitados, cadastros e geometrias não são armazenados. Falhas nessa preparação impedem a conclusão da instalação. A ativação remove versões antigas somente do prefixo `car-facil-shell-` e assume o controle dos clientes. Não há `skipWaiting`: atualizações aguardam o ciclo normal do navegador para reduzir a troca de recursos durante uma sessão aberta.
 
 Navegações usam a rede primeiro. Somente a raiz, sem parâmetros, pode atualizar sua cópia no cache. Na falta de rede, a raiz usa sua cópia salva; outras navegações usam a página offline. Um erro HTTP recebido da rede é devolvido sem ser armazenado. Os recursos essenciais locais usam cache primeiro; recursos ausentes podem ser obtidos da rede e armazenados apenas se a resposta for bem-sucedida, da mesma origem e sem redirecionamento.
 
@@ -72,11 +73,15 @@ Na Issue #12, `ui.2` acrescentou a interface de entrada/validação e um adaptad
 
 O único endpoint de API continua sendo saúde. O modelo de apresentação é proposta interna, sujeita ao acordo com a #19; não define contrato HTTP nem integração oficial. [cadastral-search.md](cadastral-search.md) e [cadastral-result.md](cadastral-result.md) distinguem testes sintéticos de integração real. Nenhum banco foi usado na #13.
 
+Na #14, `CarFacilMap` recebe geometria separada do retorno formatado de `CarFacilResult`. `app.js` seleciona o identificador após apresentação cadastral válida e informa indisponibilidade geométrica sem requisição. A view é responsável por Leaflet, grupo vetorial, enquadramento e descarte; o controlador mantém identidade/ticket e reconfere o imóvel atual antes de aceitar resposta. Edição, cancelamento, nova consulta e remoção cadastral limpam também o mapa. Falhas do mapa são contidas e preservam os dados cadastrais. Modelo, limites, testes e integração futura com a #20 estão em [cadastral-map.md](cadastral-map.md).
+
+Não há mapa-base, serviço cartográfico externo, cálculo, sobreposição ou persistência geométrica. A validação mínima mantém longitude/latitude e não substitui a #26. A distribuição local é preservada byte a byte; `.gitattributes` impede conversão de finais de linha somente nesses recursos, conservando o SRI em checkouts Windows, sem alteração de configuração Git.
+
 ## Banco, mapas e próximas etapas
 
 O script de inicialização habilita PostGIS no banco escolhido. A migração versionada cria `public.imoveis` e seus índices. O modelo, as dependências entre Issues e os comandos de instalação e verificação local estão no [guia do banco](database.md).
 
-A consulta e a entrega de geometrias ao frontend serão implementadas nas Issues #19 e #20. Leaflet, Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados. Análises e novas consultas dependentes do servidor exigirão conexão. Fontes e área de abrangência continuam indefinidas.
+A consulta e a entrega de geometrias ao frontend serão implementadas nas Issues #19 e #20. Leaflet 1.9.4 já foi incorporado e validado com geometria sintética em memória; Dexie.js/IndexedDB, Shapely e GeoPandas permanecem planejados. Análises e novas consultas dependentes do servidor exigirão conexão. Fontes e área de abrangência continuam indefinidas.
 
 Para colaboração entre três desenvolvedores, recomenda-se alinhar contratos antes de alterar as fronteiras entre interface, rotas e dados, trabalhar em alterações isoladas e revisar mudanças que atinjam arquivos compartilhados. Não foi imposta uma estratégia definitiva de branches.
 

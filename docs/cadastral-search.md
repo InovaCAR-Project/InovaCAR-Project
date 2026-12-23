@@ -36,7 +36,7 @@ Máscaras ilustrativas, sem imóvel real: `UF-0000000-XXXXXXXXXXXXXXXXXXXXXXXXXX
 
 ## Organização do JavaScript e interface interna
 
-`cadastral-search.js` é um script local carregado com defer antes de `cadastral-result.js` e `app.js`. O namespace lexical `CarFacilSearch` expõe funções puras `normalizeCarCode`/`validateCarCode`, a fábrica `createController` e `bindForm`. Não há dependência nova, módulos remotos ou configuração pública de mock. `app.js` conecta formulário e apresentação, mantendo saúde/offline independentes.
+`cadastral-search.js` é um script local carregado com defer antes de `cadastral-result.js` e `app.js`. O namespace lexical `CarFacilSearch` expõe funções puras `normalizeCarCode`/`validateCarCode`, a fábrica `createController` e `bindForm`. O módulo de consulta não acrescenta dependências ou configuração pública de mock. A #14 acrescenta Leaflet local e `cadastral-map.js`, separados da obtenção dos dados. `app.js` conecta formulário/apresentação e limpa também o mapa em estados diferentes de sucesso, mantendo saúde/offline independentes.
 
 `normalizeCarCode` aplica trim, maiúsculas e remoção de pontos, sem comprovar formato. Sempre validar a entrada original com `validateCarCode`: ela confere caracteres e separadores antes de chamar a normalização, impedindo que pontos mal posicionados sejam aceitos por remoção prévia.
 
@@ -77,7 +77,7 @@ O serviço padrão não consulta o endpoint de saúde para decidir existência/a
 
 Mensagens são definidas localmente e escritas por `textContent`. Não há `innerHTML`, logs de código, cookies, Local Storage, Session Storage, IndexedDB ou persistência cadastral. O código permanece apenas na memória da página durante a interação; `pagehide` limpa o campo e cancela operações para reduzir retenção no histórico. Preferências de preenchimento do próprio navegador/extensões não são garantidas pelo projeto.
 
-O cache atual é **`car-facil-shell-v0.1.0-ui.3`**, com **dez** recursos: os oito da #11 e os scripts locais de consulta e apresentação. Guardar a resposta HTML original não serializa valores digitados ou recebidos no DOM. Código e respostas cadastrais não integram o cache; API continua excluída. Mesmas estratégias, prefixo, escopo e ciclo sem skipWaiting. Não há consulta nova ou análise offline; somente a interface previamente preparada.
+O cache atual é **`car-facil-shell-v0.1.0-ui.4`**, com **18** recursos: dez da #13, módulo de mapa e sete recursos Leaflet locais. Guardar a resposta HTML original não serializa valores digitados ou recebidos no DOM. Código, respostas cadastrais e geometrias não integram o cache; API continua excluída. Mesmas estratégias, prefixo, escopo e ciclo sem skipWaiting. Não há consulta nova ou análise offline; somente a interface previamente preparada e a capacidade de apresentar geometria fornecida em memória, sem recuperá-la de armazenamento.
 
 ## Pontos a acordar com backend e apresentação
 
@@ -90,7 +90,7 @@ As Issues #12/#13/#19/#22/#31 foram consultadas somente para leitura em 22/12/20
 
 ## Testes e resultados
 
-O registro abaixo corresponde à entrega original da #12. A execução após a #13 preservou os 45 testes existentes e totalizou **117 aprovados, zero falhas/ignorados** nas duas suítes JavaScript; Python manteve 62 aprovados e um módulo ignorado por falta de Psycopg. Cache atual com dez recursos, apresentação, limpeza e testes adicionais estão em [cadastral-result.md](cadastral-result.md). Os números históricos a seguir não são reescritos como evidência da nova apresentação.
+O registro abaixo corresponde à entrega original da #12. A execução após a #13 preservou os 45 testes existentes e totalizou **117 aprovados, zero falhas/ignorados** nas duas suítes JavaScript; Python manteve 62 aprovados e um módulo ignorado por falta de Psycopg. A #14 totalizou **185 JavaScript aprovados**, 62 Python aprovados e dois módulos ignorados por Psycopg ausente, sem falhas; cache atual com 18 recursos. [cadastral-result.md](cadastral-result.md) e [cadastral-map.md](cadastral-map.md) registram os complementos. Os números históricos a seguir não são reescritos como evidência das novas apresentações.
 
 Comandos executados na raiz, sem instalação:
 
@@ -116,6 +116,6 @@ node --check frontend/service-worker.js
 2. Usar código do próprio recibo, sem publicar capturas ou logs. Conferir apenas aceitação de formato e aviso de indisponibilidade; **não esperar resultado cadastral**. Para repetir testes automatizados, usar somente as entradas sintéticas já identificadas nos testes.
 3. Usar Tab/Shift+Tab/Enter/Espaço, abrir a orientação sobre o recibo e conferir foco. Com leitor de tela disponível, verificar anúncios e descrições; revisão humana permanece pendente.
 4. Repetir em dispositivo físico e outros navegadores, zoom real de 200%/400%, fonte personalizada e cores forçadas. As cores/tokens da #11 foram preservados; razões e limites estão em [design-system.md](design-system.md).
-5. Após preparar o cache online, fechar todas as abas da origem e reabrir. Desligar servidor/rede e conferir raiz, formulário com aviso offline e fallback. No Cache Storage, verificar os dez recursos atuais e ausência de API/código. Não limpar o cache antes de testar uma migração real.
+5. Após preparar o cache online, fechar todas as abas da origem e reabrir. Desligar servidor/rede e conferir raiz, formulário com aviso offline e fallback. No Cache Storage, verificar os 18 recursos atuais e ausência de API/código/geometria. Não limpar o cache antes de testar uma migração real.
 
 Os critérios de interface, desacoplamento e preservação da fundação foram verificados no ambiente registrado. A apresentação da #13 está preparada e testada com registros sintéticos; consulta real e apresentação de registros oficiais, aceite humano, acessibilidade integral e compatibilidade ampliada continuam pendentes. Não se declara RF-002/003 entregue por respostas simuladas nem se encerra a Issue automaticamente.

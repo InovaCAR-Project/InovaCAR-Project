@@ -105,14 +105,37 @@
     const view = typeof CarFacilResult !== "undefined" ? CarFacilResult.createView(
       document.getElementById("cadastral-result"), { returnFocus: () => input.focus() },
     ) : null;
+    let territorial = null;
+    try {
+      if (typeof CarFacilMap !== "undefined") {
+        territorial = CarFacilMap.createController({
+          view: CarFacilMap.createView(document.getElementById("cadastral-map"), {
+            returnFocus: () => input.focus(),
+          }),
+          isCurrent: (id) => !document.getElementById("cadastral-result").hidden &&
+            CarFacilSearch.validateCarCode(input.value).code === id,
+        });
+      }
+    } catch { /* Falha do componente de mapa não interrompe formulário ou saúde. */ }
     CarFacilSearch.bindForm(form, {
-      onState: ({ state }) => { if (state !== "success") view?.clear(); },
+      onState: ({ state }) => {
+        if (state !== "success") {
+          view?.clear();
+          try { territorial?.clear(); } catch { /* Limitar a falha ao mapa. */ }
+        }
+      },
       onResult: (record, context) => {
         const current = CarFacilSearch.validateCarCode(input.value);
         if (!view || !current.valid || current.code !== context.code) {
           throw new Error("Resultado não pode ser apresentado para esta consulta.");
         }
-        return view.show(record, context);
+        const shown = view.show(record, context);
+        try {
+          territorial?.select(context.code);
+          // Sem requisição geométrica enquanto a #20 estiver indisponível.
+          territorial?.unavailable();
+        } catch { /* A apresentação cadastral válida permanece utilizável. */ }
+        return shown;
       },
     });
   }
